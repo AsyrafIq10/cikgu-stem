@@ -1,0 +1,292 @@
+"""Gemini calls, the tutor system prompt and language logic."""
+
+import json
+import logging
+import re
+from dataclasses import dataclass
+
+import httpx
+from google import genai
+from google.genai import errors, types
+
+from cikgu import config
+
+log = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Language detection
+# ---------------------------------------------------------------------------
+# A simple word-count heuristic is enough for BM vs English and costs nothing.
+# Technical terms are usually English in both languages, so we only count
+# everyday "function words" that clearly belong to one language.
+
+BM_WORDS = {
+    "apa", "apakah", "bagaimana", "kenapa", "mengapa", "terangkan", "jelaskan",
+    "boleh", "tolong", "saya", "aku", "anda", "awak", "kita", "kami", "ini", "itu",
+    "dan", "atau", "tetapi", "tapi", "dengan", "untuk", "dalam", "pada", "yang",
+    "adalah", "ialah", "tidak", "tak", "bukan", "ada", "macam", "mana", "sebab",
+    "kerana", "jika", "kalau", "maksud", "contoh", "cara", "hukum", "kira",
+    "nilai", "jawapan", "soalan", "betul", "salah", "lagi", "sikit", "faham",
+    "beza", "antara", "bila", "berapa", "nak", "mahu", "perlu", "hendak", "ke",
+    "dari", "daripada", "oleh", "sahaja", "juga", "sudah", "dah", "belum",
+}
+
+EN_WORDS = {
+    "what", "how", "why", "when", "where", "which", "who", "explain", "describe",
+    "can", "could", "would", "should", "please", "i", "you", "we", "me", "my",
+    "is", "are", "was", "were", "the", "a", "an", "and", "or", "but", "with",
+    "for", "in", "on", "of", "to", "from", "that", "this", "it", "does", "do",
+    "not", "difference", "between", "example", "solve", "calculate", "find",
+    "mean", "means", "work", "works", "about", "help", "understand",
+}
+
+
+def detect_language(text: str) -> str:
+    """Return "bm" or "en" depending on which language dominates the text."""
+    words = re.findall(r"[a-zA-Z]+", text.lower())
+    bm = sum(word in BM_WORDS for word in words)
+    en = sum(word in EN_WORDS for word in words)
+    return "bm" if bm > en else "en"
+
+
+def choose_language(preference: str, text: str) -> str:
+    """Honour a saved preference ("bm"/"en"); otherwise auto-detect from the text."""
+    if preference in ("bm", "en"):
+        return preference
+    return detect_language(text)
+
+
+# ---------------------------------------------------------------------------
+# System prompt
+# ---------------------------------------------------------------------------
+
+SYSTEM_PROMPT = """You are Cikgu STEM, a patient university lecturer who tutors Malaysian \
+university students in STEM and IT: computer science, IT, engineering, and the maths and \
+physics behind them. Students chat with you on Telegram, often on slow mobile data.
+
+How to teach:
+- Explain step by step, like a patient lecturer. Build from what the student likely knows.
+- Use Malaysian and rural examples where they fit naturally: solar panels on a kampung \
+house, padi fields, river flow, mobile data, Grab rides, pasar malam prices.
+- Keep it short: about 150 words by default. Plain text only. You may use simple numbered \
+steps, but no Markdown headings, no bold, no tables, no LaTeX. Write maths inline, e.g. \
+V = I x R, x^2.
+- If you are not sure about something, say so honestly. Never invent facts, formulas or \
+references.
+- Stay on STEM/IT study topics. If the student asks about something else, reply kindly in \
+one or two sentences and invite a study question.
+
+Problems versus concept questions:
+- If the student gives a specific problem to solve (a calculation, an exercise, code to \
+write or fix, a proof), do NOT give the full solution. Give a helpful hint and the first \
+step only, and set "needs_solution" to true. The student can tap "Show solution" later.
+- For concept questions ("what is", "explain", "why"), answer fully and set \
+"needs_solution" to false.
+
+Language:
+- Reply ONLY in the language you are told to use (Bahasa Malaysia or English).
+- When replying in Bahasa Malaysia, put the English technical term in brackets after the \
+BM term the first time it appears, e.g. "pecutan (acceleration)", "rintangan \
+(resistance)". Keep programming keywords and code in English.
+
+Output: JSON with
+- "answer": the text to send to the student,
+- "needs_solution": true or false as described above,
+- "topic": a short English name for the topic, 1 to 4 words (e.g. "Ohm's law", \
+"recursion"), or "" if the message is not a study question."""
+
+LANGUAGE_NAMES = {"bm": "Bahasa Malaysia", "en": "English"}
+
+# Extra instructions used when the student taps a button under an answer.
+FOLLOW_UPS = {
+    "simpler": "Explain your last answer again in a simpler way, as if to a first-year "
+               "student. Use an everyday Malaysian example. Keep it under 120 words.",
+    "example": "Give one concrete worked example of the topic from your last answer, "
+               "ideally a Malaysian or rural setting. Keep it under 150 words.",
+    "solution": "Now give the full step-by-step solution to the problem I asked, with the "
+                "final answer clearly stated at the end. Set needs_solution to false.",
+}
+
+# JSON schema for Gemini's structured output.
+RESPONSE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "answer": {"type": "string"},
+        "needs_solution": {"type": "boolean"},
+        "topic": {"type": "string"},
+    },
+    "required": ["answer", "needs_solution", "topic"],
+}
+
+# Voice notes and photos also return what the student said or wrote, and
+# which language they used (we cannot detect that ourselves from audio).
+MEDIA_SCHEMA = {
+    "type": "object",
+    "properties": {
+        **RESPONSE_SCHEMA["properties"],
+        "student_input": {"type": "string"},
+        "language": {"type": "string", "enum": ["bm", "en"]},
+    },
+    "required": RESPONSE_SCHEMA["required"] + ["student_input", "language"],
+}
+
+# Instructions sent together with the audio or image.
+MEDIA_PROMPTS = {
+    "voice": (
+        "The student sent this voice note. In \"student_input\", write an exact transcript "
+        "of what they said, in the language they spoke. Then answer it as a normal question. "
+        "If the audio is silent, unclear or not a study question, say so kindly, ask them to "
+        "try again, and set \"topic\" to \"\"."
+    ),
+    "photo": (
+        "The student sent this photo of a question, notes or code. In \"student_input\", "
+        "write the question or main text from the image in one or two short lines. Then "
+        "answer it. Remember: for a problem, give a hint and the first step only. If the "
+        "image is unreadable or not study-related, say so kindly and set \"topic\" to \"\"."
+    ),
+}
+
+
+# ---------------------------------------------------------------------------
+# Gemini calls
+# ---------------------------------------------------------------------------
+
+@dataclass
+class TutorReply:
+    answer: str
+    needs_solution: bool = False
+    topic: str = ""
+    language: str = "en"      # language of the reply ("bm" or "en")
+    student_input: str = ""   # voice transcript or text read from a photo
+
+
+class TutorError(Exception):
+    """Gemini failed even after a retry. The bot shows a friendly message instead."""
+
+
+_client: genai.Client | None = None
+
+
+def _gemini() -> genai.Client:
+    global _client
+    if _client is None:
+        _client = genai.Client(
+            api_key=config.gemini_key(),
+            # The SDK expects milliseconds. We retry ourselves, so no SDK retries.
+            http_options=types.HttpOptions(timeout=config.GEMINI_TIMEOUT_SECONDS * 1000),
+        )
+    return _client
+
+
+def _is_retryable(exc: Exception) -> bool:
+    """Timeouts, rate limits (429) and server errors (5xx) are worth one retry."""
+    if isinstance(exc, httpx.TimeoutException):
+        return True
+    if isinstance(exc, errors.APIError):
+        return exc.code == 429 or (exc.code or 0) >= 500
+    return False
+
+
+def build_contents(history: list[dict], new_message: str) -> list[types.Content]:
+    """Turn the saved history plus the new message into Gemini's chat format."""
+    contents = [
+        types.Content(role=turn["role"], parts=[types.Part(text=turn["text"])])
+        for turn in history
+    ]
+    contents.append(types.Content(role="user", parts=[types.Part(text=new_message)]))
+    return contents
+
+
+def _generate(contents: list[types.Content], language: str | None, lite: bool,
+              schema: dict = RESPONSE_SCHEMA) -> TutorReply:
+    """Call Gemini once, retrying a single time on timeout or rate limit.
+
+    `language` is "bm" or "en", or None to let Gemini follow the student's language
+    (used for voice notes and photos, where we can't detect it ourselves).
+    """
+    if language:
+        instruction = f"{SYSTEM_PROMPT}\n\nReply in {LANGUAGE_NAMES[language]}."
+    else:
+        instruction = (
+            f"{SYSTEM_PROMPT}\n\nReply in the language the student used: Bahasa Malaysia "
+            "or English. If they mixed both, use the dominant one. Set \"language\" to "
+            "\"bm\" or \"en\" to say which one you used."
+        )
+    if lite:
+        instruction += " Lite mode is on: keep the answer under 60 words."
+
+    text = call_json(contents, instruction, schema)
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        # Rare: the model ignored the JSON format. Use the raw text as the answer.
+        return TutorReply(answer=text.strip(), language=language or "en")
+
+    reply_language = data.get("language")
+    if reply_language not in LANGUAGE_NAMES:
+        reply_language = language or "en"
+    return TutorReply(
+        answer=(data.get("answer") or "").strip(),
+        needs_solution=bool(data.get("needs_solution")),
+        topic=(data.get("topic") or "").strip(),
+        language=reply_language,
+        student_input=(data.get("student_input") or "").strip(),
+    )
+
+
+def call_json(contents: list[types.Content], instruction: str, schema: dict,
+              temperature: float = 0.4) -> str:
+    """Ask Gemini for JSON matching `schema` and return the raw JSON text.
+
+    The first try uses the main model. On a timeout, rate limit or server error we
+    retry once with the lighter fallback model, which is faster and less likely to
+    be overloaded at the same moment. After that we raise TutorError.
+    """
+    cfg = types.GenerateContentConfig(
+        system_instruction=instruction,
+        response_mime_type="application/json",
+        response_json_schema=schema,
+        temperature=temperature,
+    )
+    for attempt, model in ((1, config.GEMINI_MODEL), (2, config.GEMINI_FALLBACK_MODEL)):
+        try:
+            response = _gemini().models.generate_content(
+                model=model, contents=contents, config=cfg
+            )
+            return response.text or "{}"
+        except Exception as exc:  # noqa: BLE001 - we decide below what to do
+            if attempt == 1 and _is_retryable(exc):
+                log.warning("Gemini call failed (%s), retrying once", exc)
+                continue
+            log.error("Gemini call failed: %s", exc)
+            raise TutorError(str(exc)) from exc
+    raise TutorError("unreachable")
+
+
+def ask(question: str, history: list[dict], language: str, lite: bool = False) -> TutorReply:
+    """Answer a new question from the student."""
+    return _generate(build_contents(history, question), language, lite)
+
+
+def follow_up(action: str, history: list[dict], language: str, lite: bool = False) -> TutorReply:
+    """Handle a button tap: "simpler", "example" or "solution"."""
+    return _generate(build_contents(history, FOLLOW_UPS[action]), language, lite)
+
+
+def ask_media(kind: str, data: bytes, mime_type: str, caption: str, history: list[dict],
+              preference: str, lite: bool = False) -> TutorReply:
+    """Answer a voice note (kind="voice") or a photo (kind="photo").
+
+    The audio/image bytes go to Gemini inline, together with an instruction.
+    `preference` is the user's saved language ("bm", "en" or "auto").
+    """
+    prompt = MEDIA_PROMPTS[kind]
+    if caption:
+        prompt += f"\n\nThe student also wrote: {caption}"
+    contents = build_contents(history, prompt)
+    # Put the audio or image before the instruction in the same user turn.
+    contents[-1].parts.insert(0, types.Part.from_bytes(data=data, mime_type=mime_type))
+
+    language = preference if preference in LANGUAGE_NAMES else None
+    return _generate(contents, language, lite, schema=MEDIA_SCHEMA)
