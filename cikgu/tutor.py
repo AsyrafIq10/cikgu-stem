@@ -239,9 +239,8 @@ def call_json(contents: list[types.Content], instruction: str, schema: dict,
               temperature: float = 0.4) -> str:
     """Ask Gemini for JSON matching `schema` and return the raw JSON text.
 
-    The first try uses the main model. On a timeout, rate limit or server error we
-    retry once with the lighter fallback model, which is faster and less likely to
-    be overloaded at the same moment. After that we raise TutorError.
+    On a timeout, rate limit or server error we retry once (with GEMINI_FALLBACK_MODEL,
+    which is the same model unless you set another). After that we raise TutorError.
     """
     cfg = types.GenerateContentConfig(
         system_instruction=instruction,

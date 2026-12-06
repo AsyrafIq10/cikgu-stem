@@ -5,6 +5,7 @@ On Vercel they come from Project Settings -> Environment Variables.
 Secrets are never written in code.
 """
 
+import logging
 import os
 
 from dotenv import load_dotenv
@@ -35,12 +36,13 @@ WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET")
 
 # --- Gemini ---
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-# Main model, and a lighter model used for the one retry when the main model
-# is busy or slow. Both were checked against the API on 2026-12-06; override in .env.
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
-GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
-# Keep this well below the Vercel function time limit (set in a later step).
-GEMINI_TIMEOUT_SECONDS = int(os.getenv("GEMINI_TIMEOUT_SECONDS", "25"))
+# We use Flash-Lite only: it answers in ~2-3 s. The bigger gemini-3.5-flash often
+# timed out when busy and allows only 20 requests/day on the free tier (checked 2026-12-07).
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+# The one retry uses the same model unless you set a different one here.
+GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", GEMINI_MODEL)
+# Per attempt. Two attempts must still fit inside the Vercel function time limit.
+GEMINI_TIMEOUT_SECONDS = int(os.getenv("GEMINI_TIMEOUT_SECONDS", "12"))
 
 # --- Upstash Redis ---
 # The Upstash console shows UPSTASH_REDIS_REST_URL / _TOKEN.
@@ -57,6 +59,14 @@ QUIZ_TTL_SECONDS = 60 * 60         # an unfinished quiz expires after 1 hour
 MAX_REPLY_CHARS = 1000             # low-bandwidth target for normal replies
 MAX_VOICE_SECONDS = 120            # longer voice notes are slow and costly to process
 MAX_FILE_BYTES = 10 * 1024 * 1024  # skip photos/files above 10 MB
+
+
+def setup_logging() -> None:
+    """Log INFO and above, but keep httpx quiet: it logs full request URLs,
+    and Telegram URLs contain the bot token. Used by poll.py and app.py."""
+    logging.basicConfig(level=logging.INFO,
+                        format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 def telegram_token() -> str:

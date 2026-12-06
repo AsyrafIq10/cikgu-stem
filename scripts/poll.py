@@ -16,9 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from cikgu import bot, config, telegram  # noqa: E402
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-# httpx logs every request URL, which includes the bot token. Keep it quiet.
-logging.getLogger("httpx").setLevel(logging.WARNING)
+config.setup_logging()
 log = logging.getLogger("poll")
 
 
