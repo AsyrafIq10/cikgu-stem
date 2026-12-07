@@ -53,9 +53,9 @@ class CleanStaticFiles(StaticFiles):
         if path not in ("", ".") and not Path(path).suffix and (PUBLIC / f"{path}.html").is_file():
             path = f"{path}.html"  # /labs -> labs.html
         response = await super().get_response(path, scope)
-        if path == "sw.js":
-            # Like vercel.json: the service worker file is never cached by the browser.
-            response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
+        # Like Vercel's default for static files (and vercel.json for sw.js): the browser
+        # always checks for a newer copy, so an edited file shows up on the next reload.
+        response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
         return response
 
 

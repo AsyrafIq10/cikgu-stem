@@ -98,3 +98,10 @@ export function simulatePeriod(L, g, theta0Deg, swings = 3) {
   }
   return meter.period;
 }
+
+/** A percentage with its sign and one decimal: 2.34 -> "+2.3%", -0.04 -> "0.0%" (never "-0.0%"). */
+export function formatPercent(value) {
+  const shown = value.toFixed(1);
+  if (Number(shown) === 0) return "0.0%";
+  return `${value > 0 ? "+" : ""}${shown}%`;
+}

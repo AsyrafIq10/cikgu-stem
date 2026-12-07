@@ -297,6 +297,10 @@ def ask_media(kind: str, data: bytes, mime_type: str, caption: str, history: lis
 
 LAB_NAMES = {
     "pendulum": "Pendulum Lab (a physics simulation of a simple pendulum)",
+    "pendulum_sensor": (
+        "Pendulum Lab, real phone mode (the student hung their own phone on a string and "
+        "swung it; the phone's gyroscope timed the swings, and the first swing was ignored)"
+    ),
     "ml": "Computer/AI Lab (training an image classifier in the browser)",
 }
 
@@ -306,7 +310,7 @@ Current state of the lab:
 
 Student's question: {question}
 
-Explain using their actual numbers. This is about understanding the result, not a \
+Explain using their actual numbers, named in plain words (never quote the key names such as "measured_period"). This is about understanding the result, not a \
 homework problem, so answer fully (set "needs_solution" to false). Under 150 words."""
 
 DEFAULT_LAB_QUESTION = "Explain what my current result means."

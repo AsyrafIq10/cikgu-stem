@@ -44,6 +44,13 @@
 
     <section id="panel-physics" role="tabpanel" aria-labelledby="tab-physics">
       <h2 data-i18n="pend.title">Pendulum Lab</h2>
+      <div class="mode-switch" role="group" aria-label="Pendulum mode" data-i18n-aria="pend.mode_label">
+        <button type="button" id="mode-sim" aria-pressed="true" data-i18n="pend.mode_sim">Simulation</button>
+        <button type="button" id="mode-sensor" aria-pressed="false" data-i18n="pend.mode_sensor">Real phone (sensor)</button>
+      </div>
+      <p id="sensor-fallback" class="notice small" role="status" hidden></p>
+
+      <div id="pend-sim">
       <p class="muted" data-i18n="pend.intro">Change the length, mass and angle, then watch how the period changes. This simulation solves the real equation of motion, not just a sine wave.</p>
 
       <div class="lab-grid">
@@ -110,6 +117,57 @@
         <summary><strong data-i18n="pend.how_title">The physics behind it</strong></summary>
         <p style="margin-top:.5rem" data-i18n="pend.how_body">Equation: θ'' = −(g/L)·sin θ. We solve it with the RK4 method in small time steps (1 ms). The period is measured from the time between two zero-crossings in the same direction.</p>
       </details>
+      </div>
+
+      <!-- Real pendulum mode: the phone itself is the pendulum bob (js/pendulum-sensor.js). -->
+      <div id="pend-sensor" hidden>
+        <p class="muted" data-i18n="sen.intro">Hang your phone on a string and let it swing. The gyroscope measures how fast it turns, and from that we time each swing.</p>
+
+        <section class="card safety" aria-labelledby="sen-safety-title">
+          <h3 id="sen-safety-title" data-i18n="sen.safety_title">Safety first</h3>
+          <ul>
+            <li data-i18n="sen.safety_pouch">Put the phone in a pouch or a sock and tie the string to that, not to the phone.</li>
+            <li data-i18n="sen.safety_knot">Tie the knot tightly and test it with a gentle tug first.</li>
+            <li data-i18n="sen.safety_soft">Swing it over a bed, sofa or soft mat, low down.</li>
+            <li data-i18n="sen.safety_clear">Keep people, faces and furniture out of the way.</li>
+          </ul>
+        </section>
+
+        <div class="lab-grid" style="margin-top:1rem">
+          <div>
+            <div class="readouts" aria-live="polite">
+              <div class="readout"><span class="k" data-i18n="pend.measured">Measured period</span><span class="v" id="sen-measured">–</span></div>
+              <div class="readout"><span class="k" data-i18n="pend.theory">Theory 2π√(L/g)</span><span class="v" id="sen-theory">–</span></div>
+              <div class="readout"><span class="k" data-i18n="pend.diff">Difference</span><span class="v" id="sen-diff">–</span></div>
+              <div class="readout"><span class="k" data-i18n="sen.swings">Swings counted</span><span class="v" id="sen-swings">0</span></div>
+            </div>
+            <p id="sen-status" class="sensor-status" role="status" data-i18n="sen.ready">Read the safety tips, enter L and tap Start.</p>
+
+            <h3 style="margin-top:1rem" data-i18n="sen.graph_title">Live signal: rotation rate</h3>
+            <canvas id="sen-graph" class="graph-canvas" role="img" aria-label="Graph of the phone's rotation rate against time" data-i18n-aria="sen.graph_label"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="field">
+              <label for="in-sensor-length"><span data-i18n="sen.length">Length L: pivot to the middle of the phone (m)</span></label>
+              <input type="number" id="in-sensor-length" min="0.1" max="3" step="0.01" value="0.5" inputmode="decimal">
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn" id="sen-start" data-i18n="pend.start">Start</button>
+              <button type="button" class="btn secondary" id="sen-stop" hidden data-i18n="sen.stop">Stop</button>
+              <button type="button" class="btn secondary" id="btn-ask-sensor" data-i18n="ask.open">Ask Cikgu</button>
+            </div>
+            <h3 style="margin-top:1rem" data-i18n="sen.how_title">How to do it</h3>
+            <ol class="small sensor-steps">
+              <li data-i18n="sen.step1">Measure L from where you hold the string (the pivot) to the middle of the phone. 0.5 m or more works best.</li>
+              <li data-i18n="sen.step2">Type L above and tap Start. You then have 5 seconds to let the phone hang still.</li>
+              <li data-i18n="sen.step3">Pull it a little to one side (about 15°) and let go without pushing. Keep it swinging in one plane, not in a circle.</li>
+              <li data-i18n="sen.step4">Wait for about 10 swings. You will hear a beep when the measurement is done.</li>
+            </ol>
+            <p class="small muted" data-i18n="sen.tip_twist">Tip: if the phone keeps twisting, hang it from two strings tied in a V shape. Then it can only swing one way.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section id="panel-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>

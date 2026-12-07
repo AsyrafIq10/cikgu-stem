@@ -424,6 +424,84 @@ const STRINGS = {
   "pend.q_diff": { bm: "Kenapa ia berbeza daripada teori?", en: "Why does it differ from theory?" },
   "pend.q_double": { bm: "Apa jadi jika saya gandakan panjang?", en: "What if I double the length?" },
 
+  // ---- Pendulum: real phone (sensor) mode ----
+  "pend.mode_label": { bm: "Mod bandul", en: "Pendulum mode" },
+  "pend.mode_sim": { bm: "Simulasi", en: "Simulation" },
+  "pend.mode_sensor": { bm: "Telefon sebenar (sensor)", en: "Real phone (sensor)" },
+  "sen.intro": {
+    bm: "Gantung telefon anda pada tali dan biarkan ia berayun. Giroskop (gyroscope) mengukur kelajuan telefon berpusing, dan daripada itu kami mengukur masa setiap ayunan.",
+    en: "Hang your phone on a string and let it swing. The gyroscope measures how fast it turns, and from that we time each swing.",
+  },
+  "sen.safety_title": { bm: "Keselamatan dahulu", en: "Safety first" },
+  "sen.safety_pouch": {
+    bm: "Masukkan telefon ke dalam pouch atau stoking, dan ikat tali pada pouch itu, bukan pada telefon.",
+    en: "Put the phone in a pouch or a sock and tie the string to that, not to the phone.",
+  },
+  "sen.safety_knot": { bm: "Ikat simpulan dengan ketat dan uji dengan tarikan perlahan dahulu.", en: "Tie the knot tightly and test it with a gentle tug first." },
+  "sen.safety_soft": { bm: "Ayunkan di atas katil, sofa atau tilam lembut, di tempat rendah.", en: "Swing it over a bed, sofa or soft mat, low down." },
+  "sen.safety_clear": { bm: "Jauhkan orang, muka dan perabot.", en: "Keep people, faces and furniture out of the way." },
+  "sen.swings": { bm: "Ayunan dikira", en: "Swings counted" },
+  "sen.spread": { bm: "Beza antara ayunan", en: "Spread between swings" },
+  "sen.graph_title": { bm: "Isyarat langsung: kadar putaran", en: "Live signal: rotation rate" },
+  "sen.graph_label": { bm: "Graf kadar putaran telefon melawan masa", en: "Graph of the phone's rotation rate against time" },
+  "sen.graph_axis": { bm: "{s} s terakhir", en: "last {s} s" },
+  "sen.length": { bm: "Panjang L: dari pangsi ke tengah telefon (m)", en: "Length L: pivot to the middle of the phone (m)" },
+  "sen.stop": { bm: "Henti", en: "Stop" },
+  "sen.again": { bm: "Ukur semula", en: "Measure again" },
+  "sen.how_title": { bm: "Cara melakukannya", en: "How to do it" },
+  "sen.step1": {
+    bm: "Ukur L dari tempat anda memegang tali (pangsi) hingga ke tengah telefon. 0.5 m atau lebih adalah terbaik.",
+    en: "Measure L from where you hold the string (the pivot) to the middle of the phone. 0.5 m or more works best.",
+  },
+  "sen.step2": {
+    bm: "Taip L di atas dan tekan Mula. Anda ada 5 saat untuk membiarkan telefon tergantung diam.",
+    en: "Type L above and tap Start. You then have 5 seconds to let the phone hang still.",
+  },
+  "sen.step3": {
+    bm: "Tarik sedikit ke tepi (kira-kira 15°) dan lepaskan tanpa menolak. Pastikan ia berayun dalam satu satah, bukan dalam bulatan.",
+    en: "Pull it a little to one side (about 15°) and let go without pushing. Keep it swinging in one plane, not in a circle.",
+  },
+  "sen.step4": {
+    bm: "Tunggu kira-kira 10 ayunan. Anda akan dengar bunyi bip apabila pengukuran selesai.",
+    en: "Wait for about 10 swings. You will hear a beep when the measurement is done.",
+  },
+  "sen.tip_twist": {
+    bm: "Tip: jika telefon asyik berpusing, gantungkannya dengan dua tali berbentuk V. Dengan itu ia hanya boleh berayun ke satu arah.",
+    en: "Tip: if the phone keeps twisting, hang it from two strings tied in a V shape. Then it can only swing one way.",
+  },
+  "sen.ready": { bm: "Baca tip keselamatan, masukkan L dan tekan Mula.", en: "Read the safety tips, enter L and tap Start." },
+  "sen.bad_length": { bm: "Masukkan L antara 0.1 m dan 3 m.", en: "Enter L between 0.1 m and 3 m." },
+  "sen.countdown": { bm: "Biarkan telefon tergantung diam… rakaman bermula dalam {n}", en: "Let the phone hang still… recording starts in {n}" },
+  "sen.recording": {
+    bm: "Merakam. Lepaskan telefon sekarang. Berhenti sendiri selepas {n} ayunan.",
+    en: "Recording. Let the phone go now. It stops by itself after {n} swings.",
+  },
+  "sen.done": {
+    bm: "Selesai: purata {n} ayunan (ayunan pertama dibuang).",
+    en: "Done: average of {n} swings (the first swing is ignored).",
+  },
+  "sen.done_few": {
+    bm: "Hanya {n} ayunan yang jelas. Cuba lagi dan biarkan ia berayun lebih lama untuk keputusan yang lebih tepat.",
+    en: "Only {n} clear swings. Try again and let it swing longer for a more accurate result.",
+  },
+  "sen.no_swings": {
+    bm: "Tiada ayunan jelas dikesan. Pastikan telefon berayun bebas dalam satu satah, kemudian cuba lagi.",
+    en: "No clear swings found. Make sure the phone swings freely in one plane, then try again.",
+  },
+  "sen.denied": {
+    bm: "Kebenaran sensor gerakan ditolak. Benarkan \"Motion & Orientation\" untuk laman ini, kemudian cuba lagi.",
+    en: "Motion sensor permission was refused. Allow \"Motion & Orientation\" for this site, then try again.",
+  },
+  "sen.unavailable": {
+    bm: "Peranti atau pelayar ini tidak memberi akses kepada sensor gerakan (ia perlukan HTTPS). Kami kembali ke simulasi.",
+    en: "This device or browser gives no access to motion sensors (it needs HTTPS). We switched back to the simulation.",
+  },
+  "sen.no_sensor": {
+    bm: "Tiada giroskop dikesan pada peranti ini (contohnya komputer riba). Gunakan telefon, atau cuba simulasi ini.",
+    en: "No gyroscope found on this device (a laptop, for example). Use a phone, or try this simulation.",
+  },
+  "sen.q_better": { bm: "Bagaimana mengukur dengan lebih tepat?", en: "How can I measure more accurately?" },
+
   // ---- Ask Cikgu panel (all labs) ----
   "ask.open": { bm: "Tanya Cikgu", en: "Ask Cikgu" },
   "ask.title": { bm: "Tanya Cikgu", en: "Ask Cikgu" },

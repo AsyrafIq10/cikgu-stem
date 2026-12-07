@@ -125,3 +125,11 @@ def test_lab_prompt_uses_the_numbers(monkeypatch):
     text = str(seen["contents"])
     assert "Pendulum Lab" in text and "length: 1.00 m" in text and tutor.DEFAULT_LAB_QUESTION in text
     assert seen["language"] == "bm"
+
+
+def test_sensor_mode_is_a_lab(setup, monkeypatch):
+    client, calls, _ = setup
+    body = {**GOOD, "context": {"mode": "Real phone (sensor)", "swings_averaged": "10"}, "lab": "pendulum_sensor"}
+    assert client.post("/api/ask", json=body).status_code == 200
+    assert calls["ask"][0][0] == "pendulum_sensor"
+    assert "gyroscope" in tutor.LAB_NAMES["pendulum_sensor"]

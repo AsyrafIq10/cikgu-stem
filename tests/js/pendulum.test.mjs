@@ -65,3 +65,10 @@ test("PeriodMeter waits for two crossings and interpolates", () => {
   for (let t = 0; t <= 6; t += 0.3) meter.add(t, Math.sin(Math.PI * t - 0.5));
   close(meter.period, 2, 0.01, "sine period");
 });
+
+test("formatPercent never shows -0.0%", async () => {
+  const { formatPercent } = await import("../../public/js/pendulum-physics.js");
+  assert.equal(formatPercent(-0.04), "0.0%");
+  assert.equal(formatPercent(2.34), "+2.3%");
+  assert.equal(formatPercent(-5.06), "-5.1%");
+});

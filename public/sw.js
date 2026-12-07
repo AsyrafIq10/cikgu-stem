@@ -8,7 +8,7 @@
 //
 // When you change any shell file, bump VERSION so phones fetch the new files.
 
-const VERSION = "v5";
+const VERSION = "v6";
 const SHELL_CACHE = `ck-shell-${VERSION}`;
 const CDN_CACHE = "ck-cdn"; // kept across versions: libraries are big and rarely change
 const MODEL_CACHE = "ck-models"; // AI model files (public/models/), saved on first use, kept across versions
@@ -26,6 +26,8 @@ const SHELL = [
   "/js/labs.js",
   "/js/pendulum-physics.js",
   "/js/pendulum-sim.js",
+  "/js/pendulum-sensor.js",
+  "/js/sensor-signal.js",
   "/js/api.js",
   "/js/ask-cikgu.js",
   "/js/ml-lab.js",
@@ -40,7 +42,10 @@ const SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    // cache: "reload" skips the browser's HTTP cache, so a new version never saves an old file.
+    caches.open(SHELL_CACHE)
+      .then((cache) => cache.addAll(SHELL.map((url) => new Request(url, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
   );
 });
 

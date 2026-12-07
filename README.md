@@ -5,14 +5,16 @@ A learning platform for rural university students, in **Bahasa Malaysia and Engl
   Plain HTML/CSS/JS, works offline after the first visit;
 - a **Telegram tutor bot** (`cikgu/`, `app.py`) that answers step by step using Gemini.
 
-Status: bot done (Phases 1–3). Website: shell, Home, the Pendulum Lab, the Computer/AI Lab, Ask Cikgu, the Telegram guide and
-the Library done; sensor mode, polish and a Lighthouse pass are next.
+Status: bot done (Phases 1–3). Website done (platform spec section 11, steps 1–7): Home, the Pendulum Lab
+(simulation + real phone sensor mode), the Computer/AI Lab, Ask Cikgu, the Library and the Telegram guide.
+Lighthouse (mobile, local server): 100 for Performance, Accessibility, Best Practices and SEO on Home;
+95–100 on the other pages. Home is about 71 KB in total.
 
 ## Website
 | Route | Page |
 |---|---|
 | `/` | Home: title, about, links to the three sections |
-| `/labs` | Interactive Labs: Pendulum Lab (Physics) and image-recognition lab (Computer/AI, `/labs#ai`) |
+| `/labs` | Interactive Labs: Pendulum Lab (Physics; phone-sensor mode at `/labs#sensor`) and image-recognition lab (Computer/AI, `/labs#ai`) |
 | `/library` | Library: browse and search student books, open one (`/library#book=<id>`), make your own |
 | `/telegram` | Telegram guide: Open button + QR code, 5 steps as phone mockups, sample chat, commands |
 
@@ -23,6 +25,15 @@ the Library done; sensor mode, polish and a Lighthouse pass are next.
 - **Pendulum Lab:** solves θ'' = −(g/L)·sin θ with RK4 (1 ms steps), measures the period from
   zero-crossings, compares it with 2π√(L/g), and explains the drift at large angles.
   "Try this" buttons run two-step experiments (double L → ×√2, change mass → ×1.00, Moon → ×2.46).
+- **Real phone mode** (`public/js/pendulum-sensor.js`, maths in `sensor-signal.js`): the student hangs
+  the phone on a string, types L and taps Start. After a 5-second countdown it records the gyroscope
+  (`devicemotion` rotation rate, which goes + and − once per period), times the swings from upward
+  zero-crossings, ignores the first swing and any odd ones (more than 20% from the median), and stops by
+  itself after 10 swings with a beep. It picks the axis with the steadiest swings, so a phone that also
+  twists on its string is still timed correctly. Shows measured vs theory, the difference and a live
+  graph; safety tips come first. On iPhone it asks for motion permission. With no gyroscope (a laptop)
+  or no HTTPS, it says so and goes back to the simulation. **Needs HTTPS:** test it on the Vercel site,
+  not on `http://<your-PC-IP>:8000`.
 - **Computer/AI Lab** (`public/js/ml-lab.js`): the student makes 2–3 classes, adds photos
   (hold-to-capture from the camera, or the gallery), presses Train, then tests with the camera
   or a photo and sees confidence bars. Everything runs in the browser; no photo is uploaded.

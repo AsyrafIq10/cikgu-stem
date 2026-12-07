@@ -403,3 +403,22 @@ select, input[type="number"] {
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; }
 }
+
+/* ---------- Pendulum: Simulation / Real phone switch and sensor mode ---------- */
+.mode-switch {
+  display: flex; margin: .75rem 0; border: 1px solid var(--line); border-radius: 999px;
+  overflow: hidden; background: var(--card);
+}
+.mode-switch button {
+  flex: 1; min-height: 44px; padding: .5rem .75rem; border: 0; background: transparent;
+  color: var(--muted); font: inherit; font-weight: 600; cursor: pointer;
+}
+.mode-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.safety { border-left: 4px solid var(--warn); }
+.safety h3 { color: var(--warn); }
+.safety ul { margin: .25rem 0 0; padding-left: 1.2rem; }
+.safety li + li, .sensor-steps li + li { margin-top: .35rem; }
+.sensor-steps { padding-left: 1.2rem; margin: .25rem 0 0; }
+.sensor-status { margin: .5rem 0 0; font-weight: 600; min-height: 1.5em; }
+#pend-sensor .readouts { grid-template-columns: repeat(2, 1fr); } /* 4 numbers: 2 × 2 on phones */
+@media (min-width: 520px) { #pend-sensor .readouts { grid-template-columns: repeat(4, 1fr); } }

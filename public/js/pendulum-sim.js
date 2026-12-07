@@ -2,7 +2,7 @@
 // The physics itself is in pendulum-physics.js.
 
 import { t, onLangChange } from "./i18n.js";
-import { STEP, theoryPeriod, rk4Step, PeriodMeter } from "./pendulum-physics.js";
+import { STEP, theoryPeriod, rk4Step, PeriodMeter, formatPercent } from "./pendulum-physics.js";
 
 const DEG = Math.PI / 180;
 const GRAPH_SECONDS = 10;    // the graph shows the last 10 s
@@ -154,7 +154,7 @@ export function initPendulumLab() {
     if (lastMeasured) {
       el("out-measured").textContent = `${lastMeasured.toFixed(3)} s`;
       const diff = ((lastMeasured - theory) / theory) * 100;
-      el("out-diff").textContent = `${diff >= 0 ? "+" : ""}${diff.toFixed(1)}%`;
+      el("out-diff").textContent = formatPercent(diff);
     } else {
       el("out-measured").textContent = t("pend.measuring");
       el("out-diff").textContent = "–";
@@ -300,7 +300,7 @@ export function initPendulumLab() {
       const diff = ((lastMeasured - theory) / theory) * 100;
       items.push(
         { label: t("pend.measured"), key: "measured_period", value: `${lastMeasured.toFixed(3)} s` },
-        { label: t("pend.diff"), key: "difference_from_theory", value: `${diff >= 0 ? "+" : ""}${diff.toFixed(1)}%` },
+        { label: t("pend.diff"), key: "difference_from_theory", value: formatPercent(diff) },
       );
     } else {
       items.push({ label: t("pend.measured"), key: "measured_period", value: t("pend.not_measured") });
@@ -312,7 +312,7 @@ export function initPendulumLab() {
     return items;
   }
 
-  return { getContext };
+  return { getContext, pause: () => setRunning(false) };
 }
 
 function clamp(v, lo, hi) {
