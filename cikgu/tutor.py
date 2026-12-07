@@ -297,9 +297,10 @@ def ask_media(kind: str, data: bytes, mime_type: str, caption: str, history: lis
 
 LAB_NAMES = {
     "pendulum": "Pendulum Lab (a physics simulation of a simple pendulum)",
-    "pendulum_sensor": (
-        "Pendulum Lab, real phone mode (the student hung their own phone on a string and "
-        "swung it; the phone's gyroscope timed the swings, and the first swing was ignored)"
+    "pendulum_tap": (
+        "Pendulum Lab, tap-timing mode (the student swung a real object on a string and tapped "
+        "a button each time it passed the middle going the same way; reaction time adds a small "
+        "error to each tap, and taps that look missed or extra are left out)"
     ),
     "ml": "Computer/AI Lab (training an image classifier in the browser)",
 }

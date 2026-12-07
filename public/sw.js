@@ -8,7 +8,7 @@
 //
 // When you change any shell file, bump VERSION so phones fetch the new files.
 
-const VERSION = "v6";
+const VERSION = "v7";
 const SHELL_CACHE = `ck-shell-${VERSION}`;
 const CDN_CACHE = "ck-cdn"; // kept across versions: libraries are big and rarely change
 const MODEL_CACHE = "ck-models"; // AI model files (public/models/), saved on first use, kept across versions
@@ -26,8 +26,8 @@ const SHELL = [
   "/js/labs.js",
   "/js/pendulum-physics.js",
   "/js/pendulum-sim.js",
-  "/js/pendulum-sensor.js",
-  "/js/sensor-signal.js",
+  "/js/pendulum-tap.js",
+  "/js/tap-timing.js",
   "/js/api.js",
   "/js/ask-cikgu.js",
   "/js/ml-lab.js",

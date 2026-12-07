@@ -404,7 +404,7 @@ select, input[type="number"] {
   * { scroll-behavior: auto !important; transition: none !important; }
 }
 
-/* ---------- Pendulum: Simulation / Real phone switch and sensor mode ---------- */
+/* ---------- Pendulum: Simulation / Tap timing switch and tap mode ---------- */
 .mode-switch {
   display: flex; margin: .75rem 0; border: 1px solid var(--line); border-radius: 999px;
   overflow: hidden; background: var(--card);
@@ -414,11 +414,19 @@ select, input[type="number"] {
   color: var(--muted); font: inherit; font-weight: 600; cursor: pointer;
 }
 .mode-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-.safety { border-left: 4px solid var(--warn); }
-.safety h3 { color: var(--warn); }
-.safety ul { margin: .25rem 0 0; padding-left: 1.2rem; }
-.safety li + li, .sensor-steps li + li { margin-top: .35rem; }
-.sensor-steps { padding-left: 1.2rem; margin: .25rem 0 0; }
-.sensor-status { margin: .5rem 0 0; font-weight: 600; min-height: 1.5em; }
-#pend-sensor .readouts { grid-template-columns: repeat(2, 1fr); } /* 4 numbers: 2 × 2 on phones */
-@media (min-width: 520px) { #pend-sensor .readouts { grid-template-columns: repeat(4, 1fr); } }
+.tap-pad {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem;
+  width: 100%; min-height: 150px; padding: 1rem; border: 0; border-radius: var(--radius);
+  background: var(--accent); color: #fff; font: inherit; font-size: 1.2rem; font-weight: 700;
+  cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tap-pad-sub { font-size: .85rem; font-weight: 500; opacity: .9; }
+.tap-pad:disabled { background: var(--muted); cursor: default; }
+.tap-pad.flash { animation: tap-flash .25s ease-out; }
+@keyframes tap-flash { from { background: var(--accent-dark); transform: scale(.98); } }
+.tap-status { margin: .5rem 0 0; font-weight: 600; min-height: 1.5em; }
+.tap-steps { padding-left: 1.2rem; margin: .25rem 0 0; }
+.tap-steps li + li { margin-top: .35rem; }
+#pend-tap .readouts { grid-template-columns: repeat(2, 1fr); } /* 4 numbers: 2 × 2 on phones */
+@media (min-width: 520px) { #pend-tap .readouts { grid-template-columns: repeat(4, 1fr); } }
