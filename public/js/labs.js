@@ -3,6 +3,7 @@
 
 import { initPendulumLab } from "./pendulum-sim.js";
 import { initAskCikgu } from "./ask-cikgu.js";
+import { markTried } from "./progress.js";
 
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 const HASHES = { "tab-sound": "#sound", "tab-ai": "#ai" };
@@ -23,6 +24,7 @@ function select(tab, focus = false) {
   if (tab.id !== "tab-physics") pendulum.pause();
   if (tab.id === "tab-sound") startSoundLab();
   else soundLab?.then((lab) => lab.pause()); // microphone and tones off when leaving
+  if (tab.id === "tab-physics") markTried("pendulum");
   if (tab.id === "tab-ai") startAiMode();
   else mlLab?.then((lab) => lab.pause());    // camera off when leaving
 }
@@ -56,6 +58,7 @@ function setAiMode(mode) {
 }
 
 function startAiMode() {
+  markTried(aiMode); // "images" or "spam", for the progress on Home
   if (aiMode === "spam") {
     mlLab?.then((lab) => lab.pause()); // camera off
     startSpamLab();
@@ -82,6 +85,7 @@ function startSpamLab() {
 
 let soundLab = null;
 function startSoundLab() {
+  markTried("sound");
   soundLab ??= import("./sound-lab.js").then(({ initSoundLab }) => {
     const lab = initSoundLab();
     initAskCikgu({
@@ -118,6 +122,7 @@ if (location.hash === "#spam") {
 }
 const start = location.hash === "#spam" ? document.getElementById("tab-ai") : tabs.find((tab) => HASHES[tab.id] === location.hash);
 if (start) select(start);
+else markTried("pendulum"); // the Physics tab is open by default
 
 /** Show the right AI lab without starting anything (used on page load). */
 function setAiModeView() {

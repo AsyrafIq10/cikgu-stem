@@ -5,18 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CikguKamek STEM: Home</title>
   <meta name="description" content="CikguKamek STEM: interactive labs, a notes library and a Telegram tutor for rural university students, in BM and English.">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#102a27">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="/css/style.css">
   <script type="module" src="/js/nav.js"></script>
+  <script type="module" src="/js/home.js"></script>
 </head>
 <body data-title="home.doc_title">
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
 
   <header class="site-header">
-    <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f766e"/><path d="M8 8h16" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M16 8l5 12" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="21.5" cy="22" r="3.5" fill="#fff"/></svg><span data-i18n="brand">CikguKamek STEM</span></a>
+    <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f2b705"/><path d="M8 8h16" stroke="#102a27" stroke-width="2.5" stroke-linecap="round"/><path d="M16 8l5 12" stroke="#102a27" stroke-width="2" stroke-linecap="round"/><circle cx="21.5" cy="22" r="3.5" fill="#102a27"/></svg><span data-i18n="brand">CikguKamek STEM</span></a>
     <nav class="tabbar" aria-label="Main navigation" data-i18n-aria="nav.label">
       <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span data-i18n="nav.home">Home</span></a>
       <a href="/labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></svg><span data-i18n="nav.labs">Labs</span></a>
@@ -32,49 +33,106 @@
   <main id="main">
     <p id="offline-banner" class="notice" role="status" hidden data-i18n="offline">You are offline. Pages you have opened before still work.</p>
 
-    <section class="hero">
-      <span class="eyebrow" data-i18n="home.eyebrow">For university students</span>
-      <h1 data-i18n="home.title">Learning Platform for Rural Students: CikguKamek STEM</h1>
-      <p class="lead" data-i18n="home.lead">Learn science, engineering and computing by doing it yourself, right from your phone.</p>
+    <section class="home-hero">
+      <div>
+        <span class="eyebrow" data-i18n="home.eyebrow">For university students</span>
+        <h1><span data-i18n="home.title_a">Learning Platform for Rural Students:</span> <span class="hl" data-i18n="brand">CikguKamek STEM</span></h1>
+        <p class="lead" data-i18n="home.lead">Learn science, engineering and computing by doing it yourself, right from your phone.</p>
+        <div class="btn-row">
+          <a class="btn sun" href="/labs"><span data-i18n="home.cta_labs">Start a lab</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a>
+          <a class="btn secondary" href="/telegram" data-i18n="home.cta_tg">Ask Cikgu on Telegram</a>
+        </div>
+        <ul class="facts">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c-1 4-4 7-7 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg><span data-i18n="home.f_lang">BM + English</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><path d="M12 19h.01"/></svg><span data-i18n="home.f_offline">Works offline</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span data-i18n="home.f_data">Light on data</span></li>
+        </ul>
+      </div>
+
+      <figure class="card toy" aria-labelledby="toy-hint">
+        <span class="toy-tag" data-i18n="home.toy_tag">Try it</span>
+        <canvas id="toy-canvas" width="480" height="360" aria-hidden="true"></canvas>
+        <figcaption id="toy-hint" class="toy-hint" data-i18n="home.toy_hint">Drag the ball sideways and let go. Then change the string length.</figcaption>
+        <div class="toy-readouts" aria-live="polite">
+          <div><span class="k" data-i18n="home.toy_len">Length</span><span class="v" id="toy-l">0.60 m</span></div>
+          <div><span class="k" data-i18n="home.toy_period">Period</span><span class="v" id="toy-t">1.55 s</span></div>
+          <div><span class="k" data-i18n="home.toy_swings">Swings</span><span class="v" id="toy-n">0</span></div>
+        </div>
+        <div class="field">
+          <label for="toy-length"><span data-i18n="home.toy_len_label">String length</span></label>
+          <input type="range" id="toy-length" min="20" max="100" step="5" value="60">
+        </div>
+        <button type="button" class="btn secondary" id="toy-push" data-i18n="home.toy_push">Let it swing</button>
+      </figure>
     </section>
 
-    <section aria-labelledby="cards-title">
-      <h2 id="cards-title" data-i18n="cards.title">Start here</h2>
+    <section aria-labelledby="labs-title" class="rise" style="--i:1">
+      <div class="sec-head">
+        <h2 id="labs-title" data-i18n="home.labs_title">Pick a lab</h2>
+        <p class="progress-note"><span id="lab-progress-text"></span><span class="progress-bar" aria-hidden="true"><span id="lab-progress-bar"></span></span></p>
+      </div>
+      <ul class="lab-cards">
+        <li><a class="lab-card t-physics" href="/labs" data-lab="pendulum">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14"/><path d="M12 3l4 11"/><circle cx="17" cy="17" r="3.5"/><path d="M12 3v9" stroke-dasharray="2 2.5"/></svg></span>
+          <span class="subject" data-i18n="home.s_physics">Physics</span>
+          <strong data-i18n="home.l_pendulum">Pendulum simulator</strong>
+          <span class="desc" data-i18n="home.l_pendulum_desc">Change length, gravity and angle. Time the swing like a real experiment.</span>
+        </a></li>
+        <li><a class="lab-card t-sound" href="/labs#sound" data-lab="sound">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h2l2-6 3 13 3-10 2 6 2-3h6"/></svg></span>
+          <span class="subject" data-i18n="home.s_sound">Physics · Waves</span>
+          <strong data-i18n="home.l_sound">Sound Lab</strong>
+          <span class="desc" data-i18n="home.l_sound_desc">See your voice as a wave, find its pitch and measure the speed of sound.</span>
+        </a></li>
+        <li><a class="lab-card t-images" href="/labs#ai" data-lab="images">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+          <span class="subject" data-i18n="home.s_ai">Computer science · AI</span>
+          <strong data-i18n="home.l_images">Teach the camera</strong>
+          <span class="desc" data-i18n="home.l_images_desc">Show it a few photos of each thing and train your own image AI.</span>
+        </a></li>
+        <li><a class="lab-card t-spam" href="/labs#spam" data-lab="spam">
+          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/><path d="M15 15l4 4M19 15l-4 4"/></svg></span>
+          <span class="subject" data-i18n="home.s_ai">Computer science · AI</span>
+          <strong data-i18n="home.l_spam">Spam filter</strong>
+          <span class="desc" data-i18n="home.l_spam_desc">Train a filter on real-looking scam messages, then try to trick it.</span>
+        </a></li>
+      </ul>
+    </section>
+
+    <section class="card quiz rise" style="--i:2" aria-labelledby="quiz-title">
+      <div class="quiz-head">
+        <h2 id="quiz-title" data-i18n="home.quiz_title">Quick challenge</h2>
+        <span class="quiz-count" id="quiz-count"></span>
+      </div>
+      <p class="quiz-q" id="quiz-q"></p>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-feedback" id="quiz-feedback" role="status" hidden></div>
+      <div class="btn-row"><button type="button" class="btn secondary" id="quiz-next" hidden data-i18n="home.quiz_next">Next question</button></div>
+    </section>
+
+    <section aria-labelledby="more-title" class="rise" style="--i:3">
+      <h2 id="more-title" data-i18n="home.more_title">More ways to learn</h2>
       <div class="big-cards">
-        <a class="big-card" href="/labs">
-          <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></svg></span>
-          <div><strong data-i18n="card.labs">Interactive Labs</strong><span data-i18n="card.labs_desc">A physics pendulum and image-recognition AI.</span></div>
-          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-        </a>
         <a class="big-card" href="/library">
           <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 0 6 21h14"/><path d="M9 7h7"/></svg></span>
           <div><strong data-i18n="card.library">Library</strong><span data-i18n="card.library_desc">Books and notes shared by students.</span></div>
-          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          <svg class="chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
         </a>
-        <a class="big-card" href="/telegram">
+        <a class="big-card tg" href="/telegram">
           <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l12-9"/></svg></span>
           <div><strong data-i18n="card.telegram">Telegram Guide</strong><span data-i18n="card.telegram_desc">Ask Cikgu by text, voice or photo.</span></div>
-          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          <svg class="chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
         </a>
       </div>
     </section>
 
-    <section class="card" aria-labelledby="about-title">
+    <section class="card rise" style="--i:4" aria-labelledby="about-title">
       <h2 id="about-title" data-i18n="about.title">About this platform</h2>
       <ul class="about-list">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a6.5 6.5 0 0 1 3.5 6"/></svg><p data-i18n="about.who">For university students in rural areas studying STEM: engineering, computer science, physics and maths.</p></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4"/><path d="M12 17.5v.01"/></svg><p data-i18n="about.problem">The problem: most resources are English-only, need fast internet, and cost a lot.</p></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><p data-i18n="about.help">How this helps: BM and English, runs on your phone, light on data, and works offline after the first visit.</p></li>
       </ul>
-    </section>
-
-    <section aria-labelledby="how-title">
-      <h2 id="how-title" data-i18n="how.title">How it works</h2>
-      <ol class="steps">
-        <li><span class="num" aria-hidden="true">1</span><span data-i18n="how.1">Learn by doing</span></li>
-        <li><span class="num" aria-hidden="true">2</span><span data-i18n="how.2">Keep your notes</span></li>
-        <li><span class="num" aria-hidden="true">3</span><span data-i18n="how.3">Ask Cikgu anytime</span></li>
-      </ol>
     </section>
   </main>
 

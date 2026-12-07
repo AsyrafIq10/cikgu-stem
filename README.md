@@ -7,13 +7,16 @@ A learning platform for rural university students, in **Bahasa Malaysia and Engl
 
 Status: bot done (Phases 1–3). Website done (platform spec section 11, steps 1–7): Home, the Pendulum Lab
 (simulation), the Sound Lab (microphone + tone generator), the Computer/AI Lab (images and spam filter), Ask Cikgu, the Library and the Telegram guide.
-Lighthouse (mobile, local server): 100 for Performance, Accessibility, Best Practices and SEO on Home;
-95–100 on the other pages. Home is about 71 KB in total.
+Lighthouse (mobile, local server): 99–100 for Performance, Accessibility, Best Practices and SEO on
+every page. Home is about 132 KB uncompressed (the local server does not compress; Vercel does).
+
+Look: a "lab notebook" style (graph-paper background, dark-ink outlines, chunky cards and buttons with a
+hard shadow that press down when tapped). System fonts only, nothing extra to download.
 
 ## Website
 | Route | Page |
 |---|---|
-| `/` | Home: title, about, links to the three sections |
+| `/` | Home: title, a pendulum you can drag, the four labs (with "labs tried" progress), a quick challenge, Library and Telegram links, about |
 | `/labs` | Interactive Labs: Pendulum Lab (Physics), Sound Lab (`/labs#sound`), and Computer/AI with two labs: image recognition (`/labs#ai`) and a spam filter (`/labs#spam`) |
 | `/library` | Library: browse and search student books, open one (`/library#book=<id>`), make your own |
 | `/telegram` | Telegram guide: Open button + QR code, 5 steps as phone mockups, sample chat, commands |
