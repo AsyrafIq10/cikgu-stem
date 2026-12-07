@@ -62,14 +62,19 @@ async function loadList() {
     renderList();
   } catch (err) {
     el("lib-books").replaceChildren();
+    el("lib-empty").hidden = true;
+    status.classList.remove("sr-only");
     status.textContent = err.code === "offline" ? t("lib.offline") : errorText(err);
   }
 }
 
 function renderList() {
-  el("lib-status").textContent = books.length ? t("lib.count", { n: books.length }) : t("lib.none");
+  const status = el("lib-status");
+  status.textContent = books.length ? t("lib.count", { n: books.length }) : t("lib.none");
+  status.classList.toggle("sr-only", !books.length); // the empty card below shows the same text
+  el("lib-empty").hidden = books.length > 0;
   el("lib-books").replaceChildren(...books.map((b) => node("li", {},
-    node("a", { className: "lib-card", href: `#book=${b.id}` },
+    node("a", { className: `lib-card s-${b.subject}`, href: `#book=${b.id}` },
       node("span", { className: "eyebrow", textContent: t(`lib.s_${b.subject}`) }),
       node("strong", { className: "lib-card-title", textContent: b.title }),
       b.description ? node("span", { className: "small", textContent: b.description }) : null,
@@ -228,6 +233,7 @@ function openForm(edit) {
 }
 
 el("lib-new").addEventListener("click", () => openForm(false));
+el("lib-empty-new").addEventListener("click", () => openForm(false));
 el("bk-edit").addEventListener("click", () => openForm(true));
 
 el("lib-form").addEventListener("submit", async (e) => {

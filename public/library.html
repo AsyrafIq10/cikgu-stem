@@ -36,6 +36,7 @@
     <!-- List view -->
     <div id="lib-list-view">
       <section class="hero">
+        <span class="eyebrow" data-i18n="lib.eyebrow">Made by students</span>
         <h1 data-i18n="library.title">Library</h1>
         <p class="lead" data-i18n="lib.lead">Subject books made by students: notes, PDFs and pictures. Read them, or make your own.</p>
       </section>
@@ -49,10 +50,15 @@
           <option value="" data-i18n="lib.all_subjects">All subjects</option>
         </select>
       </form>
-      <button type="button" class="btn" id="lib-new" data-i18n="lib.new">+ New book</button>
+      <button type="button" class="btn sun" id="lib-new" data-i18n="lib.new">+ New book</button>
 
       <p id="lib-status" class="small muted" role="status"></p>
       <ul id="lib-books" class="lib-books"></ul>
+      <div id="lib-empty" class="card lib-empty" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 0 6 21h14"/><path d="M12 7v6M9 10h6"/></svg>
+        <p data-i18n="lib.none">No books found. Try another search, or make the first one!</p>
+        <button type="button" class="btn secondary" id="lib-empty-new" data-i18n="lib.new">+ New book</button>
+      </div>
     </div>
 
     <!-- One book -->

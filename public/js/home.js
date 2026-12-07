@@ -4,6 +4,7 @@
 import { t, onLangChange } from "./i18n.js";
 import { rk4Step, theoryPeriod, STEP } from "./pendulum-physics.js";
 import { triedLabs, LABS } from "./progress.js";
+import { drawCeiling, drawBall, COLORS } from "./theme.js";
 
 const G = 9.81;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,17 +58,7 @@ function initToy() {
     const { cssW, cssH, pivot } = g;
     ctx.clearRect(0, 0, cssW, cssH);
 
-    // ceiling
-    ctx.fillStyle = "#102a27";
-    ctx.fillRect(pivot.x - 60, pivot.y - 8, 120, 8);
-    ctx.strokeStyle = "#102a27";
-    ctx.lineWidth = 1.5;
-    for (let x = pivot.x - 56; x < pivot.x + 60; x += 10) {
-      ctx.beginPath();
-      ctx.moveTo(x, pivot.y - 8);
-      ctx.lineTo(x + 6, pivot.y - 16);
-      ctx.stroke();
-    }
+    drawCeiling(ctx, pivot.x, pivot.y);
 
     // dashed arc the ball moves along, and the vertical line
     const r = L * g.scale;
@@ -92,26 +83,16 @@ function initToy() {
 
     // string and ball (with a hard shadow, like the cards)
     const bob = bobPosition(g);
-    ctx.strokeStyle = "#102a27";
+    ctx.strokeStyle = COLORS.ink;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(pivot.x, pivot.y);
     ctx.lineTo(bob.x, bob.y);
     ctx.stroke();
-    const R = Math.max(12, cssW * 0.035);
-    ctx.fillStyle = "#102a27";
-    ctx.beginPath();
-    ctx.arc(bob.x + 3, bob.y + 3, R, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = dragging ? "#ffc928" : "#f2b705";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(bob.x, bob.y, R, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    drawBall(ctx, bob.x, bob.y, Math.max(12, cssW * 0.035), dragging ? COLORS.sunLight : COLORS.sun);
 
     // angle label
-    ctx.fillStyle = "#102a27";
+    ctx.fillStyle = COLORS.ink;
     ctx.font = "700 14px ui-monospace, Consolas, monospace";
     ctx.textAlign = "left";
     ctx.fillText(`θ = ${Math.round((state.theta * 180) / Math.PI)}°`, 10, cssH - 12);

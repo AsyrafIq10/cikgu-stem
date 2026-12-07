@@ -151,6 +151,7 @@ const STRINGS = {
   // ---- Library ----
   "library.doc_title": { bm: "CikguKamek STEM: Pustaka", en: "CikguKamek STEM: Library" },
   "library.title": { bm: "Pustaka", en: "Library" },
+  "lib.eyebrow": { bm: "Dibuat oleh pelajar", en: "Made by students" },
   "lib.lead": {
     bm: "Buku subjek yang dibuat oleh pelajar: nota, PDF dan gambar. Baca, atau buat buku anda sendiri.",
     en: "Subject books made by students: notes, PDFs and pictures. Read them, or make your own.",
@@ -328,6 +329,7 @@ const STRINGS = {
   // ---- Labs page ----
   "labs.doc_title": { bm: "CikguKamek STEM: Makmal", en: "CikguKamek STEM: Labs" },
   "labs.title": { bm: "Makmal Interaktif", en: "Interactive Labs" },
+  "labs.eyebrow": { bm: "Belajar dengan membuat", en: "Learn by doing" },
   "labs.tabs": { bm: "Jenis makmal", en: "Lab type" },
   "labs.tab_physics": { bm: "Fizik", en: "Physics" },
   "labs.tab_ai": { bm: "Komputer/AI", en: "Computer/AI" },

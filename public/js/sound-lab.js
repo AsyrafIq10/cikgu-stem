@@ -10,6 +10,8 @@ import {
   detectPitch, noteName, speedOfSound, wavelength, beatFrequency, rms, decibels, makeSmoother,
 } from "./sound-signal.js";
 import { initTubeExperiment } from "./sound-tube.js";
+import { COLORS as THEME, MONO } from "./theme.js";
+
 
 const FFT_SIZE = 4096;         // samples per analysis (~85 ms at 48 kHz)
 const PITCH_SIZE = 2048;       // the newest samples used for pitch (~43 ms)
@@ -17,7 +19,7 @@ const PITCH_EVERY = 3;         // find the pitch every 3rd frame (~20 times a se
 const SPECTRUM_MAX_HZ = 2500;
 const LEVEL_SECONDS = 3;
 const SHAPE_GAIN = { sine: 1, triangle: 1, square: 0.45 }; // a square wave sounds much louder
-const COLORS = { accent: "#0f766e", line: "#d9e2df", text: "#52606d", mark: "#9a3412", second: "#7c3aed" };
+const COLORS = { accent: THEME.accent, line: THEME.grid, text: THEME.muted, mark: THEME.warn, markLine: THEME.coral, second: THEME.sky };
 
 /** Sets up the Sound tab. Returns { getContext, pause }. */
 export function initSoundLab() {
@@ -293,7 +295,7 @@ export function initSoundLab() {
     const ctx = canvas.getContext("2d");
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    ctx.font = "11px system-ui, sans-serif";
+    ctx.font = `11px ${MONO}`;
     return { ctx, w, h };
   }
 
@@ -357,7 +359,7 @@ export function initSoundLab() {
     if (pitch && pitch < SPECTRUM_MAX_HZ) {
       const x = (pitch / SPECTRUM_MAX_HZ) * w;
       ctx.setLineDash([4, 3]);
-      line(ctx, x, 0, x, h - pad.bottom, COLORS.mark);
+      line(ctx, x, 0, x, h - pad.bottom, COLORS.markLine, 2);
       ctx.setLineDash([]);
       ctx.fillStyle = COLORS.mark;
       label(ctx, `f = ${pitch.toFixed(0)} Hz`, Math.min(x + 4, w - 70), 12, "left", COLORS.mark);
@@ -381,9 +383,9 @@ export function initSoundLab() {
     ctx.stroke();
   }
 
-  function line(ctx, x1, y1, x2, y2, color) {
+  function line(ctx, x1, y1, x2, y2, color, width = 1) {
     ctx.strokeStyle = color;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = width;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);

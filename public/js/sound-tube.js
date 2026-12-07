@@ -7,11 +7,13 @@
 import { t, onLangChange } from "./i18n.js";
 import { closedTubeFrequency, speedFromTube, speedFromTubes, END_FACTOR } from "./sound-signal.js";
 import { formatPercent } from "./pendulum-physics.js";
+import { COLORS as THEME, MONO } from "./theme.js";
+
 
 const STORE_KEY = "ck-sound-runs";
 const MAX_RUNS = 12;
 const LIMITS = { L: [1, 200], d: [0, 20], f: [50, 3000] }; // cm, cm, Hz
-const COLORS = { point: "#0f766e", fit: "#9a3412", axis: "#52606d", grid: "#d9e2df" };
+const COLORS = { point: THEME.sun, fit: THEME.coral, axis: THEME.muted, grid: THEME.grid, ink: THEME.ink };
 
 /**
  * Sets up the tube experiment.
@@ -173,7 +175,7 @@ export function initTubeExperiment({ getPitch, getSpeed, getTemp }) {
     canvas.height = Math.round(h * ratio);
     const ctx = canvas.getContext("2d");
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.font = "11px system-ui, sans-serif";
+    ctx.font = `11px ${MONO}`;
     const pad = { left: 40, right: 10, top: 12, bottom: 30 };
     const pw = w - pad.left - pad.right;
     const ph = h - pad.top - pad.bottom;
@@ -223,10 +225,13 @@ export function initTubeExperiment({ getPitch, getSpeed, getTemp }) {
 
     // The runs
     ctx.fillStyle = COLORS.point;
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 2;
     for (const run of runs) {
       ctx.beginPath();
-      ctx.arc(X(run.L), Y(1000 / run.f), 5, 0, 2 * Math.PI);
+      ctx.arc(X(run.L), Y(1000 / run.f), 6, 0, 2 * Math.PI);
       ctx.fill();
+      ctx.stroke();
     }
     if (!runs.length) {
       ctx.fillStyle = COLORS.axis;

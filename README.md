@@ -12,6 +12,7 @@ every page. Home is about 132 KB uncompressed (the local server does not compres
 
 Look: a "lab notebook" style (graph-paper background, dark-ink outlines, chunky cards and buttons with a
 hard shadow that press down when tapped). System fonts only, nothing extra to download.
+Canvas colours live in `public/js/theme.js` so the drawings match `style.css`.
 
 ## Website
 | Route | Page |

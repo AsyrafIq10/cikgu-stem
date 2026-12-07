@@ -3,13 +3,14 @@
 
 import { t, onLangChange } from "./i18n.js";
 import { STEP, theoryPeriod, rk4Step, PeriodMeter, formatPercent } from "./pendulum-physics.js";
+import { COLORS as THEME, MONO, drawCeiling, drawBall } from "./theme.js";
 
 const DEG = Math.PI / 180;
 const GRAPH_SECONDS = 10;    // the graph shows the last 10 s
 const SAMPLE_EVERY = 0.02;   // add a graph point every 20 ms
 const MAX_FRAME = 0.05;      // never simulate more than 50 ms per frame (e.g. after a tab switch)
 const LARGE_ANGLE = 15;      // degrees: above this, explain the drift from theory
-const COLORS = { accent: "#0f766e", line: "#d9e2df", text: "#52606d", rod: "#1f2933", ghost: "#9fb3ad" };
+const COLORS = { accent: THEME.accent, line: THEME.grid, text: THEME.ink, rod: THEME.ink, ghost: "rgba(16, 42, 39, .35)" };
 
 export function initPendulumLab() {
   const el = (id) => document.getElementById(id);
@@ -189,8 +190,7 @@ export function initPendulumLab() {
     const bobR = 8 + 10 * Math.sqrt(params.m / 2); // a heavier bob is drawn bigger
 
     // Ceiling
-    ctx.fillStyle = COLORS.line;
-    ctx.fillRect(pivot.x - 60, pivot.y - 6, 120, 6);
+    drawCeiling(ctx, pivot.x, pivot.y);
 
     // Dashed line at the starting angle, for reference
     ctx.setLineDash([4, 4]);
@@ -208,15 +208,12 @@ export function initPendulumLab() {
     // Rod and bob
     const bob = { x: pivot.x + len * Math.sin(state.theta), y: pivot.y + len * Math.cos(state.theta) };
     ctx.strokeStyle = COLORS.rod;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(pivot.x, pivot.y);
     ctx.lineTo(bob.x, bob.y);
     ctx.stroke();
-    ctx.fillStyle = COLORS.accent;
-    ctx.beginPath();
-    ctx.arc(bob.x, bob.y, bobR, 0, 2 * Math.PI);
-    ctx.fill();
+    drawBall(ctx, bob.x, bob.y, bobR);
     ctx.beginPath();
     ctx.arc(pivot.x, pivot.y, 4, 0, 2 * Math.PI);
     ctx.fillStyle = COLORS.rod;
@@ -224,7 +221,7 @@ export function initPendulumLab() {
 
     // Live numbers in the corner
     ctx.fillStyle = COLORS.text;
-    ctx.font = "13px system-ui, sans-serif";
+    ctx.font = `700 13px ${MONO}`;
     ctx.fillText(`t = ${time.toFixed(1)} s`, 10, h - 28);
     ctx.fillText(`θ = ${(state.theta / DEG).toFixed(1)}°`, 10, h - 10);
   }
@@ -246,8 +243,8 @@ export function initPendulumLab() {
     ctx.moveTo(pad.left, y(0)); ctx.lineTo(w - pad.right, y(0));
     ctx.moveTo(pad.left, pad.top); ctx.lineTo(pad.left, h - pad.bottom);
     ctx.stroke();
-    ctx.fillStyle = COLORS.text;
-    ctx.font = "11px system-ui, sans-serif";
+    ctx.font = `11px ${MONO}`;
+    ctx.fillStyle = THEME.muted;
     ctx.textAlign = "right";
     ctx.fillText(`${maxDeg}°`, pad.left - 4, y(maxDeg) + 8);
     ctx.fillText("0°", pad.left - 4, y(0) + 4);
@@ -258,7 +255,8 @@ export function initPendulumLab() {
     // The angle curve
     if (samples.length > 1) {
       ctx.strokeStyle = COLORS.accent;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = "round";
       ctx.beginPath();
       samples.forEach((s, i) => {
         const px = x(s.t);
