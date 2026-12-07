@@ -267,6 +267,8 @@ const STRINGS = {
   "ai.video_label": { bm: "Paparan kamera", en: "Camera preview" },
   "ai.cam_start": { bm: "Hidupkan kamera", en: "Turn on camera" },
   "ai.cam_stop": { bm: "Matikan kamera", en: "Turn off camera" },
+  "ai.cam_front": { bm: "Tukar ke kamera depan", en: "Switch to front camera" },
+  "ai.cam_back": { bm: "Tukar ke kamera belakang", en: "Switch to back camera" },
   "ai.cam_off": {
     bm: "Kamera dimatikan. Anda juga boleh guna gambar dari galeri.",
     en: "Camera is off. You can also use photos from your gallery.",

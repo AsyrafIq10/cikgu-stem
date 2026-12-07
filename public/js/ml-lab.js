@@ -37,6 +37,7 @@ export function initMlLab() {
   const el = (id) => document.getElementById(id);
   const video = el("ml-video");
   const camBtn = el("ml-cam");
+  const flipBtn = el("ml-flip");
   const camMsg = el("ml-cam-msg");
   const classesBox = el("ml-classes");
   const trainBtn = el("ml-train");
@@ -52,6 +53,8 @@ export function initMlLab() {
   let tf, model, classifier;            // set after the download
   let stream = null;                    // camera
   let camProblem = null;                // "denied" | "none" | null
+  let facing = "environment";           // "environment" (back camera) or "user" (front, for selfies)
+  let cameraCount = 0;                  // how many cameras the device has (known after permission)
   let classes = [newClass(), newClass()];
   let trained = false;
   let trainedCount = 0;
@@ -103,18 +106,54 @@ export function initMlLab() {
     }
     camMsg.textContent = t("ai.cam_starting");
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment", width: { ideal: 320 }, height: { ideal: 320 } },
-        audio: false,
-      });
+      stream = await openCamera(facing);
       video.srcObject = stream;
       await video.play();
+      cameraCount = await countCameras();
     } catch (err) {
       stream = null;
       camProblem = err.name === "NotAllowedError" || err.name === "SecurityError" ? "denied" : "none";
     }
     renderCamera();
   }
+
+  /** "ideal": if the phone has no camera on that side, the browser gives the other one. */
+  function openCamera(side) {
+    return navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: side }, width: { ideal: 320 }, height: { ideal: 320 } },
+      audio: false,
+    });
+  }
+
+  async function countCameras() {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      return devices.filter((d) => d.kind === "videoinput").length;
+    } catch {
+      return 1;
+    }
+  }
+
+  /** Swap front <-> back camera. A live test keeps running on the new camera. */
+  async function flipCamera() {
+    if (!stream) return;
+    const next = facing === "user" ? "environment" : "user";
+    flipBtn.disabled = true;
+    stream.getTracks().forEach((track) => track.stop()); // many phones can't open both at once
+    try {
+      stream = await openCamera(next);
+      facing = next;
+    } catch {
+      stream = await openCamera(facing).catch(() => null); // go back to the camera that worked
+    }
+    flipBtn.disabled = false;
+    if (!stream) return stopCamera();
+    video.srcObject = stream;
+    await video.play().catch(() => {});
+    renderCamera();
+  }
+
+  flipBtn.addEventListener("click", flipCamera);
 
   function stopCamera() {
     stopLive();
@@ -409,6 +448,9 @@ export function initMlLab() {
 
   function renderCamera() {
     camBtn.textContent = t(stream ? "ai.cam_stop" : "ai.cam_start");
+    flipBtn.hidden = !stream || cameraCount < 2; // laptops usually have only one camera
+    flipBtn.textContent = t(facing === "user" ? "ai.cam_back" : "ai.cam_front");
+    video.classList.toggle("mirror", facing === "user"); // a selfie preview feels natural mirrored
     camMsg.hidden = Boolean(stream);
     camMsg.textContent = t(camProblem ? `ai.cam_${camProblem}` : "ai.cam_off");
     classesBox.querySelectorAll(".ml-hold").forEach((b) => { b.disabled = !stream; });

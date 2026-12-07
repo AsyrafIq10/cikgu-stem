@@ -45,7 +45,8 @@ Lighthouse (mobile, local server): 100 for Performance, Accessibility, Best Prac
 - **Computer/AI Lab** (`public/js/ml-lab.js`): the student makes 2–3 classes, each with a short
   name and a description of which photos belong in it (shown again next to the prediction, so
   everyone knows what is being tested), adds up to 20 photos per class (hold-to-capture from the
-  camera, or the gallery), presses Train, then tests with the camera or a photo and sees confidence bars. Everything runs in the browser; no photo is uploaded.
+  camera, or the gallery; on a phone a button switches between the back and front camera,
+  so a selfie can be tested live), presses Train, then tests with the camera or a photo and sees confidence bars. Everything runs in the browser; no photo is uploaded.
   MobileNet v1 (width 0.25) turns each photo into 256 features; a KNN classifier (k = 5) stores them.
   Nothing heavy loads until the student presses **Download (2.2 MB)**:
   TensorFlow.js 4.22 from jsDelivr (pinned versions with integrity hashes, about 300 KB) and the
