@@ -8,6 +8,7 @@ which suits serverless functions. Keys follow section 5 of the spec:
     hist:{id}     list  last ~6 turns as JSON, with TTL
     quiz:{id}     JSON  current quiz (questions, index, score), with TTL
     seen:{update} flag  short TTL, used to ignore Telegram retries
+    rl:ask:...    count short TTL, rate limits for the website's Ask Cikgu (hashed IP only)
 
 (`last_topic` is an addition to the spec: it remembers what "Quiz me" should quiz.)
 
@@ -43,6 +44,20 @@ def mark_seen(update_id: int) -> bool:
     """
     result = r().set(f"seen:{update_id}", "1", nx=True, ex=config.SEEN_TTL_SECONDS)
     return bool(result)
+
+
+# --- Rate limiting (website "Ask Cikgu") ---
+
+def over_limit(key: str, limit: int, window_seconds: int) -> bool:
+    """Count one request under `key`; return True if this goes over `limit`.
+
+    The counter starts when the first request arrives and resets after
+    `window_seconds`. Example: over_limit("rl:ask:min:abc", 5, 60).
+    """
+    count = r().incr(key)
+    if count == 1:
+        r().expire(key, window_seconds)
+    return count > limit
 
 
 # --- User settings ---

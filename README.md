@@ -1,9 +1,48 @@
-# Cikgu STEM
+# CikguKamek STEM
 
-A lightweight STEM/IT tutor for Malaysian university students, on Telegram.
-It answers in **Bahasa Malaysia or English**, step by step, using Gemini.
+A learning platform for rural university students, in **Bahasa Malaysia and English**:
+- a **website** (`public/`): interactive labs, a notes library and a Telegram guide.
+  Plain HTML/CSS/JS, works offline after the first visit;
+- a **Telegram tutor bot** (`cikgu/`, `app.py`) that answers step by step using Gemini.
 
-Status: **Phases 1–3 done**. Runs locally with polling, or on Vercel with a webhook.
+Status: bot done (Phases 1–3). Website: shell, Home, the Pendulum Lab, Ask Cikgu and the Telegram guide done;
+ML lab and Library are next.
+
+## Website
+| Route | Page |
+|---|---|
+| `/` | Home: title, about, links to the three sections |
+| `/labs` | Interactive Labs: Pendulum Lab (Physics); Computer/AI coming soon |
+| `/library` | Library (coming soon) |
+| `/telegram` | Telegram guide: Open button + QR code, 5 steps as phone mockups, sample chat, commands |
+
+- **BM / EN** toggle in the header, saved in the browser (`localStorage`). All text is in `public/js/i18n.js`.
+- Bottom tab bar on phones, top navigation on desktop. Designed at 360px wide.
+- **Offline:** a service worker (`public/sw.js`) saves the pages, CSS and JS on the first visit.
+  When you change any of those files, raise `VERSION` in `sw.js` so phones fetch the new copies.
+- **Pendulum Lab:** solves θ'' = −(g/L)·sin θ with RK4 (1 ms steps), measures the period from
+  zero-crossings, compares it with 2π√(L/g), and explains the drift at large angles.
+  "Try this" buttons run two-step experiments (double L → ×√2, change mass → ×1.00, Moon → ×2.46).
+- **Telegram guide:** links to `@CikguSTEM_bot`. The QR code is a 1 KB SVG drawn once by
+  `scripts/make_qr.py` (no QR library in the browser). If the bot username changes, update
+  `BOT_USERNAME` there and the link in `telegram.html`, then run `python scripts/make_qr.py`.
+- **Ask Cikgu** (button in each lab): a panel that shows the lab's current numbers, then sends them
+  with a question to `POST /api/ask`. Gemini answers in BM or English (the toggle), under ~150 words.
+  Limits per visitor: 5 questions/minute and 40/day; 300/day for the whole site
+  (change with `ASK_PER_MINUTE`, `ASK_PER_DAY`, `ASK_SITE_PER_DAY`). Visitors are counted by a
+  keyed hash of their IP; the IP itself is never stored.
+
+Run the website locally (pages + `/api/ask`, using the keys in your `.env`):
+```powershell
+pip install -r requirements-dev.txt
+python scripts/serve.py
+```
+Then open http://localhost:8000. Press `Ctrl+C` to stop. The first line is only needed once
+(it installs `uvicorn`, the local web server).
+Because of the offline cache, a change may only appear on the second reload; in Chrome DevTools,
+Application -> Service workers -> "Update on reload" avoids this while developing.
+
+## Telegram bot
 
 ## What works now
 - `/start`: bilingual welcome and language buttons (Bahasa Malaysia / English / Auto)
@@ -24,8 +63,9 @@ Status: **Phases 1–3 done**. Runs locally with polling, or on Vercel with a we
 
 ## Project layout
 ```
-app.py          FastAPI app for Vercel (POST /api/webhook, GET /)
-vercel.json     Vercel function settings (max duration, files to leave out)
+public/         the website (HTML, css/, js/, icons/, img/, sw.js, manifest.webmanifest)
+app.py          FastAPI app for Vercel (POST /api/webhook, POST /api/ask, GET /api/health)
+vercel.json     Vercel settings (clean URLs, function duration, files to leave out, sw.js caching)
 cikgu/
   config.py     environment variables
   telegram.py   small httpx wrapper for the Telegram Bot API
@@ -36,7 +76,9 @@ cikgu/
 scripts/
   poll.py       run the bot locally with long polling
   set_webhook.py  point Telegram at the Vercel URL (or --info / --delete)
-tests/          offline tests (no real API calls)
+  serve.py      run the website locally: public/ with clean URLs + the /api routes
+  make_qr.py    redraw public/img/telegram-qr.svg (only if the bot username changes)
+tests/          offline tests (no real API calls); tests/js/ for the website (node --test)
 ```
 
 ## What you need
@@ -77,6 +119,10 @@ All commands run inside the `cikgu-stem` folder.
    ```powershell
    python -m pytest
    ```
+   The website's physics tests need Node.js 18 or newer:
+   ```powershell
+   node --test "tests/js/*.test.mjs"
+   ```
 
 5. Start the bot:
    ```powershell
@@ -104,7 +150,8 @@ Vercel runs `app.py` as a serverless function. Telegram sends each message to
    Adding the Upstash values by hand reuses the database you already have, so your progress carries over.
    (If you use the Upstash integration from the Vercel Marketplace instead, check which variable names it
    created: the code accepts `UPSTASH_REDIS_REST_URL`/`_TOKEN` or `KV_REST_API_URL`/`_TOKEN`.)
-5. **Deploy**, then open `https://<your-project>.vercel.app/`. You should see `{"name":"Cikgu STEM","status":"ok"}`.
+5. **Deploy**, then open `https://<your-project>.vercel.app/api/health`. You should see `{"name":"Cikgu STEM","status":"ok"}`.
+   The website is at `https://<your-project>.vercel.app/`.
    Use the main production address, not a preview URL: preview URLs may ask for a Vercel login, which Telegram can't do.
 6. **Stop the local bot** (`Ctrl+C` in the terminal running `poll.py`), then point Telegram at Vercel:
    ```powershell

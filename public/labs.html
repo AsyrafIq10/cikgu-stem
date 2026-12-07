@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CikguKamek STEM: Labs</title>
+  <meta name="description" content="CikguKamek STEM: interactive labs, a notes library and a Telegram tutor for rural university students, in BM and English.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/nav.js"></script>
+  <script type="module" src="/js/labs.js"></script>
+</head>
+<body data-title="labs.doc_title">
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f766e"/><path d="M8 8h16" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M16 8l5 12" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="21.5" cy="22" r="3.5" fill="#fff"/></svg><span data-i18n="brand">CikguKamek STEM</span></a>
+    <nav class="tabbar" aria-label="Main navigation" data-i18n-aria="nav.label">
+      <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span data-i18n="nav.home">Home</span></a>
+      <a href="/labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></svg><span data-i18n="nav.labs">Labs</span></a>
+      <a href="/library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 0 6 21h14"/><path d="M9 7h7"/></svg><span data-i18n="nav.library">Library</span></a>
+      <a href="/telegram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l12-9"/></svg><span data-i18n="nav.telegram">Telegram</span></a>
+    </nav>
+    <div class="lang-toggle" role="group" aria-label="Language" data-i18n-aria="lang.label">
+      <button type="button" data-lang="bm" aria-pressed="false" lang="ms">BM</button>
+      <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <p id="offline-banner" class="notice" role="status" hidden data-i18n="offline">You are offline. Pages you have opened before still work.</p>
+
+    <section class="hero">
+      <h1 data-i18n="labs.title">Interactive Labs</h1>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Lab type" data-i18n-aria="labs.tabs">
+      <button type="button" role="tab" id="tab-physics" aria-controls="panel-physics" aria-selected="true" data-i18n="labs.tab_physics">Physics</button>
+      <button type="button" role="tab" id="tab-ai" aria-controls="panel-ai" aria-selected="false" tabindex="-1" data-i18n="labs.tab_ai">Computer/AI</button>
+    </div>
+
+    <section id="panel-physics" role="tabpanel" aria-labelledby="tab-physics">
+      <h2 data-i18n="pend.title">Pendulum Lab</h2>
+      <p class="muted" data-i18n="pend.intro">Change the length, mass and angle, then watch how the period changes. This simulation solves the real equation of motion, not just a sine wave.</p>
+
+      <div class="lab-grid">
+        <div>
+          <canvas id="pend-canvas" class="sim-canvas" role="img" aria-label="Animation of a swinging pendulum" data-i18n-aria="pend.canvas_label"></canvas>
+
+          <div class="readouts" aria-live="polite">
+            <div class="readout"><span class="k" data-i18n="pend.measured">Measured period</span><span class="v" id="out-measured">–</span></div>
+            <div class="readout"><span class="k" data-i18n="pend.theory">Theory 2π√(L/g)</span><span class="v" id="out-theory">–</span></div>
+            <div class="readout"><span class="k" data-i18n="pend.diff">Difference</span><span class="v" id="out-diff">–</span></div>
+          </div>
+          <p id="out-drift" class="small muted"></p>
+          <p id="out-compare" class="small compare"></p>
+
+          <div class="btn-row">
+            <button type="button" class="btn" id="btn-run" data-i18n="pend.start">Start</button>
+            <button type="button" class="btn secondary" id="btn-reset" data-i18n="pend.reset">Reset</button>
+            <button type="button" class="btn secondary" id="btn-ask" data-i18n="ask.open">Ask Cikgu</button>
+          </div>
+
+          <h3 style="margin-top:1rem" data-i18n="pend.graph_title">Angle vs time</h3>
+          <canvas id="pend-graph" class="graph-canvas" role="img" aria-label="Graph of angle against time" data-i18n-aria="pend.graph_label"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="field">
+            <label for="in-length"><span data-i18n="pend.length">Length L</span><output id="val-length" for="in-length">1.00 m</output></label>
+            <input type="range" id="in-length" min="0.2" max="2" step="0.05" value="1">
+          </div>
+          <div class="field">
+            <label for="in-mass"><span data-i18n="pend.mass">Mass m</span><output id="val-mass" for="in-mass">0.5 kg</output></label>
+            <input type="range" id="in-mass" min="0.1" max="2" step="0.1" value="0.5">
+          </div>
+          <div class="field">
+            <label for="in-angle"><span data-i18n="pend.angle">Starting angle θ₀</span><output id="val-angle" for="in-angle">20°</output></label>
+            <input type="range" id="in-angle" min="5" max="60" step="1" value="20">
+          </div>
+          <div class="field">
+            <label for="in-gravity"><span data-i18n="pend.gravity">Gravity g</span></label>
+            <select id="in-gravity">
+              <option value="9.81" data-i18n="pend.g_earth">Earth (9.81 m/s²)</option>
+              <option value="1.62" data-i18n="pend.g_moon">Moon (1.62 m/s²)</option>
+              <option value="3.71" data-i18n="pend.g_mars">Mars (3.71 m/s²)</option>
+              <option value="custom" data-i18n="pend.g_custom">Custom</option>
+            </select>
+          </div>
+          <div class="field" id="custom-g-field" hidden>
+            <label for="in-custom-g" data-i18n="pend.g_custom_label">Custom gravity (m/s²)</label>
+            <input type="number" id="in-custom-g" min="0.5" max="30" step="0.1" value="9.81" inputmode="decimal">
+          </div>
+        </div>
+      </div>
+
+      <section class="card" style="margin-top:1rem" aria-labelledby="try-title">
+        <h3 id="try-title" data-i18n="pend.try_title">Try this</h3>
+        <ul class="try-list">
+          <li><span data-i18n="pend.try_length">Double the length from 0.5 m to 1.0 m. The period should grow × √2 ≈ 1.41.</span><button type="button" class="btn secondary" data-try="length" data-i18n="pend.try_go">Try it</button></li>
+          <li><span data-i18n="pend.try_mass">Change the mass. Nothing changes: mass does not appear in the equation.</span><button type="button" class="btn secondary" data-try="mass" data-i18n="pend.try_go">Try it</button></li>
+          <li><span data-i18n="pend.try_moon">Switch to Moon gravity. The period gets longer (about × 2.46).</span><button type="button" class="btn secondary" data-try="moon" data-i18n="pend.try_go">Try it</button></li>
+        </ul>
+      </section>
+
+      <details class="card" style="margin-top:1rem">
+        <summary><strong data-i18n="pend.how_title">The physics behind it</strong></summary>
+        <p style="margin-top:.5rem" data-i18n="pend.how_body">Equation: θ'' = −(g/L)·sin θ. We solve it with the RK4 method in small time steps (1 ms). The period is measured from the time between two zero-crossings in the same direction.</p>
+      </details>
+    </section>
+
+    <section id="panel-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
+      <h2 data-i18n="ai.title">How a machine learns to recognise images</h2>
+      <div class="card">
+        <span class="eyebrow" data-i18n="soon">Coming soon</span>
+        <p data-i18n="ai.soon">This lab will train an AI model right in your browser. No photo is uploaded. Being built.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer><p data-i18n="footer">CikguKamek STEM · For rural university students · BM and English</p></footer>
+</body>
+</html>

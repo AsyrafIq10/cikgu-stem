@@ -1,2 +1,5 @@
 -r requirements.txt
 pytest>=8
+# Local tools only (Vercel runs app.py itself, so these are not in requirements.txt):
+uvicorn>=0.30   # web server for scripts/serve.py
+segno>=1.6      # QR code for scripts/make_qr.py

@@ -56,6 +56,11 @@ HISTORY_TURNS = 6                  # remember the last ~6 turns per user
 HISTORY_TTL_SECONDS = 24 * 3600    # forget the conversation after 24 hours
 SEEN_TTL_SECONDS = 10 * 60         # remember update_ids for 10 minutes (dedupe)
 QUIZ_TTL_SECONDS = 60 * 60         # an unfinished quiz expires after 1 hour
+
+# Website "Ask Cikgu" limits (protect the free Gemini quota)
+ASK_PER_MINUTE = int(os.getenv("ASK_PER_MINUTE", "5"))       # per visitor
+ASK_PER_DAY = int(os.getenv("ASK_PER_DAY", "40"))            # per visitor
+ASK_SITE_PER_DAY = int(os.getenv("ASK_SITE_PER_DAY", "300"))  # whole website
 MAX_REPLY_CHARS = 1000             # low-bandwidth target for normal replies
 MAX_VOICE_SECONDS = 120            # longer voice notes are slow and costly to process
 MAX_FILE_BYTES = 10 * 1024 * 1024  # skip photos/files above 10 MB

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CikguKamek STEM: Telegram Guide</title>
+  <meta name="description" content="CikguKamek STEM: interactive labs, a notes library and a Telegram tutor for rural university students, in BM and English.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/nav.js"></script>
+</head>
+<body data-title="telegram.doc_title">
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f766e"/><path d="M8 8h16" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M16 8l5 12" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="21.5" cy="22" r="3.5" fill="#fff"/></svg><span data-i18n="brand">CikguKamek STEM</span></a>
+    <nav class="tabbar" aria-label="Main navigation" data-i18n-aria="nav.label">
+      <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span data-i18n="nav.home">Home</span></a>
+      <a href="/labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></svg><span data-i18n="nav.labs">Labs</span></a>
+      <a href="/library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 0 6 21h14"/><path d="M9 7h7"/></svg><span data-i18n="nav.library">Library</span></a>
+      <a href="/telegram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l12-9"/></svg><span data-i18n="nav.telegram">Telegram</span></a>
+    </nav>
+    <div class="lang-toggle" role="group" aria-label="Language" data-i18n-aria="lang.label">
+      <button type="button" data-lang="bm" aria-pressed="false" lang="ms">BM</button>
+      <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <p id="offline-banner" class="notice" role="status" hidden data-i18n="offline">You are offline. Pages you have opened before still work.</p>
+
+    <section class="hero tg-hero">
+      <div>
+        <span class="eyebrow" data-i18n="tg.eyebrow">Free tutor on Telegram</span>
+        <h1 data-i18n="telegram.title">Telegram Guide</h1>
+        <p class="lead" data-i18n="tg.lead">Ask Cikgu any STEM question by text, voice note or photo. Answers in BM or English, step by step.</p>
+        <p class="tg-bot"><strong>Cikgu STEM</strong> · <span class="muted">@CikguSTEM_bot</span></p>
+        <a class="btn" href="https://t.me/CikguSTEM_bot" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l12-9"/></svg>
+          <span data-i18n="tg.open">Open in Telegram</span>
+        </a>
+      </div>
+      <figure class="tg-qr">
+        <img src="/img/telegram-qr.svg" width="160" height="160" alt="QR code for t.me/CikguSTEM_bot" data-i18n-alt="tg.qr_alt">
+        <figcaption class="small muted" data-i18n="tg.qr_hint">On a computer? Scan this with your phone camera.</figcaption>
+      </figure>
+    </section>
+
+    <section class="notice tg-why" aria-labelledby="why-title">
+      <h2 id="why-title" data-i18n="tg.why_title">Why Telegram?</h2>
+      <ul>
+        <li data-i18n="tg.why_data">Uses very little data: a text answer is a few kilobytes.</li>
+        <li data-i18n="tg.why_phone">Works on cheap and older phones, even on slow 3G.</li>
+        <li data-i18n="tg.why_install">Nothing new to install if you already have Telegram. No account to create.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="steps-title">
+      <h2 id="steps-title" data-i18n="tg.steps_title">5 steps to start</h2>
+      <ol class="tg-steps">
+        <li>
+          <div class="phone" aria-hidden="true">
+            <div class="ph-home">
+              <span></span><span></span><span></span><span class="ph-tg"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l12-9"/></svg></span>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <p class="ph-label">Telegram</p>
+          </div>
+          <div><h3 data-i18n="tg.s1_title">Open Telegram</h3><p data-i18n="tg.s1">Install it free from the Play Store or App Store, or open it if you already have it.</p></div>
+        </li>
+        <li>
+          <div class="phone" aria-hidden="true">
+            <div class="ph-search"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>CikguSTEM_bot</div>
+            <div class="ph-result"><span class="ph-avatar">C</span><span><b>Cikgu STEM</b><br>@CikguSTEM_bot</span></div>
+          </div>
+          <div><h3 data-i18n="tg.s2_title">Search for the bot</h3><p data-i18n="tg.s2">Tap the search icon and type CikguSTEM_bot. Choose "Cikgu STEM". Or just tap the button above.</p></div>
+        </li>
+        <li>
+          <div class="phone" aria-hidden="true">
+            <div class="ph-chathead"><span class="ph-avatar">C</span><b>Cikgu STEM</b></div>
+            <div class="ph-space"></div>
+            <div class="ph-start">START</div>
+          </div>
+          <div><h3 data-i18n="tg.s3_title">Tap Start</h3><p data-i18n="tg.s3">Tap the START button at the bottom. Cikgu says hello in BM and English.</p></div>
+        </li>
+        <li>
+          <div class="phone" aria-hidden="true">
+            <div class="ph-bubble bot" data-i18n="tg.m_choose">Choose your language:</div>
+            <div class="ph-keys"><span>Bahasa Malaysia</span><span>English</span><span>Auto</span></div>
+          </div>
+          <div><h3 data-i18n="tg.s4_title">Choose BM or English</h3><p data-i18n="tg.s4">Tap Bahasa Malaysia or English. "Auto" answers in the language you write in. Change it later with /language.</p></div>
+        </li>
+        <li>
+          <div class="phone" aria-hidden="true">
+            <div class="ph-bubble me" data-i18n="tg.m_q">What is Ohm's law?</div>
+            <div class="ph-bubble me ph-voice"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><i></i> 0:07</div>
+            <div class="ph-space"></div>
+            <div class="ph-input">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15 8.6"/></svg>
+              <span class="ph-field"></span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            </div>
+          </div>
+          <div><h3 data-i18n="tg.s5_title">Ask your question</h3><p data-i18n="tg.s5">Type it, hold the microphone to send a voice note (up to 2 minutes), or tap the paperclip to send a photo of the question.</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="card" aria-labelledby="sample-title">
+      <h2 id="sample-title" data-i18n="tg.sample_title">Example conversation</h2>
+      <p class="small muted" data-i18n="tg.sample_note">A question in BM, and Cikgu's short answer:</p>
+      <div class="chat" lang="ms">
+        <p class="bubble me">Apa itu hukum Ohm? Saya keliru.</p>
+        <p class="bubble bot">Hukum Ohm (Ohm's law): arus (current) melalui perintang berkadar terus dengan voltan (voltage).<br><br>
+          <b>V = I × R</b><br>
+          1. V = voltan, dalam volt (V)<br>
+          2. I = arus, dalam ampere (A)<br>
+          3. R = rintangan (resistance), dalam ohm (Ω)<br><br>
+          Contoh: bateri 9 V dan perintang 3 Ω → I = 9 ÷ 3 = 3 A.</p>
+        <p class="bubble-keys"><span>Terangkan lebih mudah</span><span>Beri contoh</span><span>Kuiz saya</span></p>
+      </div>
+    </section>
+
+    <section aria-labelledby="cmd-title">
+      <h2 id="cmd-title" data-i18n="tg.cmd_title">Commands</h2>
+      <p class="small muted" data-i18n="tg.cmd_note">Type these in the chat, or tap the menu button next to the message box.</p>
+      <table class="cmd-table">
+        <thead><tr><th scope="col" data-i18n="tg.cmd_col">Command</th><th scope="col" data-i18n="tg.what_col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>/start</code></td><td data-i18n="tg.c_start">Start again: welcome message and language choice.</td></tr>
+          <tr><td><code>/lite</code></td><td data-i18n="tg.c_lite">Lite mode on or off: shorter answers and no extra buttons, to save data.</td></tr>
+          <tr><td><code>/progress</code></td><td data-i18n="tg.c_progress">Topics you have asked about, your last quiz score and what to revise next.</td></tr>
+          <tr><td><code>/quiz</code></td><td data-i18n="tg.c_quiz">A 3-question quiz on your latest topic.</td></tr>
+          <tr><td><code>/language</code></td><td data-i18n="tg.c_language">Change the answer language.</td></tr>
+          <tr><td><code>/help</code></td><td data-i18n="tg.c_help">List all commands.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer><p data-i18n="footer">CikguKamek STEM · For rural university students · BM and English</p></footer>
+</body>
+</html>

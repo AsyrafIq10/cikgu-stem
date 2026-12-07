@@ -22,9 +22,9 @@ def client(monkeypatch):
 UPDATE = {"update_id": 1, "message": {"chat": {"id": 1}, "from": {"id": 1}, "text": "hi"}}
 
 
-def test_home_page(client):
+def test_health_check(client):
     c, _ = client
-    assert c.get("/").json() == {"name": "Cikgu STEM", "status": "ok"}
+    assert c.get("/api/health").json() == {"name": "Cikgu STEM", "status": "ok"}
 
 
 def test_correct_secret_is_handled(client):

@@ -289,3 +289,33 @@ def ask_media(kind: str, data: bytes, mime_type: str, caption: str, history: lis
 
     language = preference if preference in LANGUAGE_NAMES else None
     return _generate(contents, language, lite, schema=MEDIA_SCHEMA)
+
+
+# ---------------------------------------------------------------------------
+# Website: "Ask Cikgu" from a lab
+# ---------------------------------------------------------------------------
+
+LAB_NAMES = {
+    "pendulum": "Pendulum Lab (a physics simulation of a simple pendulum)",
+    "ml": "Computer/AI Lab (training an image classifier in the browser)",
+}
+
+LAB_PROMPT = """The student is using the {lab} on the CikguKamek STEM website (not Telegram).
+Current state of the lab:
+{state}
+
+Student's question: {question}
+
+Explain using their actual numbers. This is about understanding the result, not a \
+homework problem, so answer fully (set "needs_solution" to false). Under 150 words."""
+
+DEFAULT_LAB_QUESTION = "Explain what my current result means."
+
+
+def ask_lab(lab: str, context: dict, question: str, language: str) -> str:
+    """Answer a question about the current state of a website lab. Raises TutorError."""
+    state = "\n".join(f"- {name}: {value}" for name, value in context.items()) or "- (no data)"
+    message = LAB_PROMPT.format(
+        lab=LAB_NAMES[lab], state=state, question=question.strip() or DEFAULT_LAB_QUESTION
+    )
+    return _generate(build_contents([], message), language, lite=False).answer
