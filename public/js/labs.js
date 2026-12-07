@@ -1,4 +1,4 @@
-// Labs page: the Physics / Computer-AI tabs, and starting the pendulum lab.
+// Labs page: the Physics / Computer-AI tabs, and starting each lab.
 // Open /labs#ai to land on the Computer/AI tab.
 
 import { initPendulumLab } from "./pendulum-sim.js";
@@ -17,6 +17,24 @@ function select(tab, focus = false) {
   history.replaceState(null, "", tab.id === "tab-ai" ? "#ai" : location.pathname);
   // A hidden canvas has no size; redraw the pendulum when its tab is shown again.
   window.dispatchEvent(new Event("resize"));
+  if (tab.id === "tab-ai") startMlLab();
+  else mlLab?.then((lab) => lab.pause()); // turn the camera off when leaving the AI tab
+}
+
+// The AI lab's code is only loaded when its tab is first opened
+// (TensorFlow.js itself waits until the student presses Download).
+let mlLab = null;
+function startMlLab() {
+  mlLab ??= import("./ml-lab.js").then(({ initMlLab }) => {
+    const lab = initMlLab();
+    initAskCikgu({
+      button: document.getElementById("btn-ask-ml"),
+      lab: "ml",
+      getContext: lab.getContext,
+      suggestions: ["ai.q_explain", "ai.q_wrong", "ai.q_better"],
+    });
+    return lab;
+  });
 }
 
 tabs.forEach((tab, i) => {

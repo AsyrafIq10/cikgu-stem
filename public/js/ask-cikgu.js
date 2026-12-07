@@ -1,6 +1,6 @@
-// "Ask Cikgu" panel, shared by every lab.
+// "Ask Cikgu" panel, shared by every lab. One panel on the page; each lab registers its button:
 //
-//   initAskCikgu({ button, lab: "pendulum", getContext, suggestions: ["key", ...] })
+//   initAskCikgu({ button, lab: "pendulum", getContext, suggestions: ["i18n.key", ...] })
 //
 // getContext() returns the lab's current numbers as a list of
 //   { label: "<shown to the student>", key: "<sent to Cikgu>", value: "1.00 m" }.
@@ -13,21 +13,32 @@ import { postJSON } from "./api.js";
 const COOLDOWN_MS = 4000; // small client-side pause between questions (the server also limits)
 const ERROR_CODES = ["offline", "timeout", "network", "rate_limited", "bad_request", "busy"];
 
+let panel = null; // created on first use, then shared by all labs
+
 export function initAskCikgu({ button, lab, getContext, suggestions = [] }) {
-  const dialog = buildDialog(suggestions);
+  button.addEventListener("click", () => {
+    panel ??= createPanel();
+    panel.open({ lab, getContext, suggestions });
+  });
+}
+
+function createPanel() {
+  const dialog = buildDialog();
   document.body.append(dialog);
   applyI18n(dialog);
 
   const $ = (sel) => dialog.querySelector(sel);
   const contextList = $(".ask-context");
+  const chips = $(".chips");
   const question = $("#ask-question");
   const sendBtn = $("#ask-send");
   const answer = $("#ask-answer");
+  let current = null; // { lab, getContext, suggestions } of the lab that opened the panel
   let busy = false;
 
   function showContext() {
     contextList.replaceChildren(
-      ...getContext().map(({ label, value }) => {
+      ...current.getContext().map(({ label, value }) => {
         const li = document.createElement("li");
         const name = document.createElement("span");
         name.textContent = `${label}: `;
@@ -35,6 +46,23 @@ export function initAskCikgu({ button, lab, getContext, suggestions = [] }) {
         val.textContent = value;
         li.append(name, val);
         return li;
+      })
+    );
+  }
+
+  function showChips() {
+    chips.replaceChildren(
+      ...current.suggestions.map((key) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.dataset.i18n = key; // keeps the text in step with the language toggle
+        chip.textContent = t(key);
+        chip.addEventListener("click", () => {
+          question.value = t(key);
+          send(question.value);
+        });
+        return chip;
       })
     );
   }
@@ -51,9 +79,9 @@ export function initAskCikgu({ button, lab, getContext, suggestions = [] }) {
     sendBtn.disabled = true;
     setAnswer(t("ask.thinking"), "loading");
 
-    const context = Object.fromEntries(getContext().map(({ key, value }) => [key, value]));
+    const context = Object.fromEntries(current.getContext().map(({ key, value }) => [key, value]));
     try {
-      const reply = await postJSON("/api/ask", { lab, language: getLang(), question: text, context });
+      const reply = await postJSON("/api/ask", { lab: current.lab, language: getLang(), question: text, context });
       setAnswer(reply.answer);
     } catch (err) {
       const code = ERROR_CODES.includes(err.code) ? err.code : "busy";
@@ -62,20 +90,6 @@ export function initAskCikgu({ button, lab, getContext, suggestions = [] }) {
     // A short pause before the next question.
     setTimeout(() => { busy = false; sendBtn.disabled = false; }, COOLDOWN_MS);
   }
-
-  button.addEventListener("click", () => {
-    showContext();
-    if (!navigator.onLine) setAnswer(t("ask.error.offline"), "error");
-    else if (answer.classList.contains("error")) setAnswer(""); // clear an old error
-    dialog.showModal();
-  });
-
-  dialog.querySelectorAll("[data-suggest]").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      question.value = t(chip.dataset.suggest);
-      send(question.value);
-    });
-  });
 
   $("form.ask-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -88,15 +102,27 @@ export function initAskCikgu({ button, lab, getContext, suggestions = [] }) {
   $(".ask-close").addEventListener("click", () => dialog.close());
   // Close when tapping the dark area outside the panel.
   dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+
+  return {
+    open(lab) {
+      if (current?.lab !== lab.lab) { // another lab: start fresh
+        question.value = "";
+        setAnswer("");
+      }
+      current = lab;
+      showContext();
+      showChips();
+      if (!navigator.onLine) setAnswer(t("ask.error.offline"), "error");
+      else if (answer.classList.contains("error")) setAnswer(""); // clear an old error
+      dialog.showModal();
+    },
+  };
 }
 
-function buildDialog(suggestions) {
+function buildDialog() {
   const dialog = document.createElement("dialog");
   dialog.className = "ask-dialog";
   dialog.setAttribute("aria-labelledby", "ask-title");
-  const chips = suggestions
-    .map((key) => `<button type="button" class="chip" data-suggest="${key}" data-i18n="${key}"></button>`)
-    .join("");
   // Static markup only: all text is filled in by applyI18n via data-i18n keys.
   dialog.innerHTML = `
     <div class="ask-panel">
@@ -108,7 +134,7 @@ function buildDialog(suggestions) {
       </div>
       <p class="small muted" data-i18n="ask.sees"></p>
       <ul class="ask-context small"></ul>
-      <div class="chips">${chips}</div>
+      <div class="chips"></div>
       <form class="ask-form">
         <label for="ask-question" class="small" data-i18n="ask.label"></label>
         <textarea id="ask-question" rows="2" maxlength="300" data-i18n-placeholder="ask.placeholder"></textarea>

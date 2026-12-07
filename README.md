@@ -5,14 +5,14 @@ A learning platform for rural university students, in **Bahasa Malaysia and Engl
   Plain HTML/CSS/JS, works offline after the first visit;
 - a **Telegram tutor bot** (`cikgu/`, `app.py`) that answers step by step using Gemini.
 
-Status: bot done (Phases 1–3). Website: shell, Home, the Pendulum Lab, Ask Cikgu and the Telegram guide done;
-ML lab and Library are next.
+Status: bot done (Phases 1–3). Website: shell, Home, the Pendulum Lab, the Computer/AI Lab, Ask Cikgu and the Telegram guide done;
+Library is next.
 
 ## Website
 | Route | Page |
 |---|---|
 | `/` | Home: title, about, links to the three sections |
-| `/labs` | Interactive Labs: Pendulum Lab (Physics); Computer/AI coming soon |
+| `/labs` | Interactive Labs: Pendulum Lab (Physics) and image-recognition lab (Computer/AI, `/labs#ai`) |
 | `/library` | Library (coming soon) |
 | `/telegram` | Telegram guide: Open button + QR code, 5 steps as phone mockups, sample chat, commands |
 
@@ -23,6 +23,14 @@ ML lab and Library are next.
 - **Pendulum Lab:** solves θ'' = −(g/L)·sin θ with RK4 (1 ms steps), measures the period from
   zero-crossings, compares it with 2π√(L/g), and explains the drift at large angles.
   "Try this" buttons run two-step experiments (double L → ×√2, change mass → ×1.00, Moon → ×2.46).
+- **Computer/AI Lab** (`public/js/ml-lab.js`): the student makes 2–3 classes, adds photos
+  (hold-to-capture from the camera, or the gallery), presses Train, then tests with the camera
+  or a photo and sees confidence bars. Everything runs in the browser; no photo is uploaded.
+  MobileNet v1 (width 0.25) turns each photo into 256 features; a KNN classifier (k = 5) stores them.
+  Nothing heavy loads until the student presses **Download (2.2 MB)**:
+  TensorFlow.js 4.22 from jsDelivr (pinned versions with integrity hashes, about 300 KB) and the
+  model from `public/models/mobilenet_v1_025/` (1.9 MB, self-hosted because TF Hub now redirects to
+  short-lived Kaggle links that can't be cached). The service worker keeps both, so the lab works offline.
 - **Telegram guide:** links to `@CikguSTEM_bot`. The QR code is a 1 KB SVG drawn once by
   `scripts/make_qr.py` (no QR library in the browser). If the bot username changes, update
   `BOT_USERNAME` there and the link in `telegram.html`, then run `python scripts/make_qr.py`.
@@ -63,7 +71,7 @@ Application -> Service workers -> "Update on reload" avoids this while developin
 
 ## Project layout
 ```
-public/         the website (HTML, css/, js/, icons/, img/, sw.js, manifest.webmanifest)
+public/         the website (HTML, css/, js/, icons/, img/, models/, sw.js, manifest.webmanifest)
 app.py          FastAPI app for Vercel (POST /api/webhook, POST /api/ask, GET /api/health)
 vercel.json     Vercel settings (clean URLs, function duration, files to leave out, sw.js caching)
 cikgu/

@@ -114,10 +114,73 @@
 
     <section id="panel-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
       <h2 data-i18n="ai.title">How a machine learns to recognise images</h2>
-      <div class="card">
-        <span class="eyebrow" data-i18n="soon">Coming soon</span>
-        <p data-i18n="ai.soon">This lab will train an AI model right in your browser. No photo is uploaded. Being built.</p>
+      <p data-i18n="ai.intro">Teach the computer to tell 2 or 3 objects apart, using your camera or photos. Then test it.</p>
+      <p class="notice small" data-i18n="ai.privacy">Everything runs on your phone. No photo is uploaded or saved anywhere.</p>
+
+      <!-- Step 0: the model is only downloaded when the student asks for it. -->
+      <div class="card" id="ml-load-card">
+        <h3 data-i18n="ai.load_title">Download the AI model first</h3>
+        <p class="small" data-i18n="ai.load_body">This lab needs a small AI model (MobileNet) and TensorFlow.js: about 2.2 MB, downloaded once. After that the lab works offline.</p>
+        <button type="button" class="btn" id="ml-load" data-i18n="ai.load_btn">Download (2.2 MB) and start</button>
+        <p id="ml-load-status" class="small muted" role="status"></p>
       </div>
+
+      <div id="ml-app" hidden>
+        <div class="lab-grid">
+          <div>
+            <div class="ml-camera">
+              <video id="ml-video" playsinline muted aria-label="Camera preview" data-i18n-aria="ai.video_label"></video>
+              <p id="ml-cam-msg" class="ml-cam-msg small" data-i18n="ai.cam_off">Camera is off.</p>
+            </div>
+            <div class="btn-row" style="margin-top:.5rem">
+              <button type="button" class="btn secondary" id="ml-cam" data-i18n="ai.cam_start">Turn on camera</button>
+            </div>
+          </div>
+
+          <div>
+            <section class="card" aria-labelledby="ml-s1">
+              <h3 id="ml-s1" data-i18n="ai.s1_title">1. Classes and examples</h3>
+              <p class="small muted" data-i18n="ai.s1_hint">Name each object. Hold "Hold to add" to take many photos quickly, or pick photos from your gallery.</p>
+              <div id="ml-classes" class="ml-classes"></div>
+              <button type="button" class="btn secondary" id="ml-add-class" data-i18n="ai.add_class">+ Add a class</button>
+            </section>
+
+            <section class="card" style="margin-top:1rem" aria-labelledby="ml-s2">
+              <h3 id="ml-s2" data-i18n="ai.s2_title">2. Train</h3>
+              <button type="button" class="btn" id="ml-train" data-i18n="ai.train">Train</button>
+              <progress id="ml-train-progress" max="1" value="0" hidden></progress>
+              <p id="ml-train-msg" class="small" role="status"></p>
+            </section>
+
+            <section class="card" style="margin-top:1rem" aria-labelledby="ml-s3">
+              <h3 id="ml-s3" data-i18n="ai.s3_title">3. Test</h3>
+              <div class="btn-row">
+                <button type="button" class="btn secondary" id="ml-test-live" data-i18n="ai.test_live">Test with camera</button>
+                <button type="button" class="btn secondary" id="ml-test-photo" data-i18n="ai.test_photo">Test a photo</button>
+                <input type="file" id="ml-test-file" accept="image/*" hidden>
+              </div>
+              <img id="ml-test-img" class="ml-test-img" alt="" hidden>
+              <p id="ml-result" class="ml-result" aria-live="polite"></p>
+              <div id="ml-bars" class="ml-bars"></div>
+              <div class="btn-row" style="margin-top:.75rem">
+                <button type="button" class="btn secondary" id="btn-ask-ml" data-i18n="ask.open">Ask Cikgu</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <section class="card" style="margin-top:1rem" aria-labelledby="ml-how">
+        <h3 id="ml-how" data-i18n="ai.how_title">What is happening?</h3>
+        <ol class="ml-explain">
+          <li><strong data-i18n="ai.e1_t">Data</strong> <span data-i18n="ai.e1">Your example photos, each with a label (the class name).</span></li>
+          <li><strong data-i18n="ai.e2_t">Features</strong> <span data-i18n="ai.e2">MobileNet, a network already trained on 1.2 million images, turns each photo into 256 numbers that describe shapes, edges and textures.</span></li>
+          <li><strong data-i18n="ai.e3_t">Training</strong> <span data-i18n="ai.e3">We store those numbers for every example. This kind of model is called k-nearest neighbours (KNN).</span></li>
+          <li><strong data-i18n="ai.e4_t">Prediction</strong> <span data-i18n="ai.e4">For a new photo, we find the 5 most similar examples. The class with the most votes wins; the confidence is its share of the votes.</span></li>
+        </ol>
+        <p class="small" data-i18n="ai.tip_varied">Tip: more varied examples (different angles, light and backgrounds) make better guesses.</p>
+        <p class="small" data-i18n="ai.tip_few">With too few examples, the model learns the background instead of the object and guesses wrong on new photos. This is called overfitting.</p>
+      </section>
     </section>
   </main>
 
