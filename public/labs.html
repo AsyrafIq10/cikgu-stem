@@ -256,6 +256,12 @@
     </section>
 
     <section id="panel-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
+      <div class="mode-switch" role="group" aria-label="Choose an AI lab" data-i18n-aria="ai.mode_label">
+        <button type="button" id="mode-images" aria-pressed="true" data-i18n="ai.mode_images">Images</button>
+        <button type="button" id="mode-spam" aria-pressed="false" data-i18n="ai.mode_spam">Spam filter</button>
+      </div>
+
+      <div id="ai-images">
       <h2 data-i18n="ai.title">How a machine learns to recognise images</h2>
       <p data-i18n="ai.intro">Teach the computer to tell 2 or 3 objects apart, using your camera or photos. Then test it.</p>
       <p class="notice small" data-i18n="ai.privacy">Everything runs on your phone. No photo is uploaded or saved anywhere.</p>
@@ -326,6 +332,109 @@
         <p class="small" data-i18n="ai.tip_varied">Tip: more varied examples (different angles, light and backgrounds) make better guesses.</p>
         <p class="small" data-i18n="ai.tip_few">With too few examples, the model learns the background instead of the object and guesses wrong on new photos. This is called overfitting.</p>
       </section>
+      </div>
+
+      <div id="ai-spam" hidden>
+        <h2 data-i18n="spam.title">Spam filter: teach a computer to spot scam messages</h2>
+        <p data-i18n="spam.intro">Email and phone apps learn what spam looks like from examples. Give the computer examples of spam and normal messages, train it, and see what it learned.</p>
+        <p class="notice small" data-i18n="spam.privacy">Everything runs on your device. Your messages are not uploaded or saved anywhere.</p>
+
+        <div class="lab-grid">
+          <div>
+            <section class="card" aria-labelledby="spam-s1">
+              <h3 id="spam-s1" data-i18n="spam.s1_title">1. Data: give it examples</h3>
+              <div class="field">
+                <label for="spam-input" data-i18n="spam.input_label">Type or paste a message</label>
+                <textarea id="spam-input" class="spam-text" rows="3" maxlength="300"></textarea>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="spam-add-spam" data-i18n="spam.add_spam">Add as spam</button>
+                <button type="button" class="btn secondary" id="spam-add-normal" data-i18n="spam.add_normal">Add as not spam</button>
+              </div>
+              <p id="spam-data-msg" class="small" role="status"></p>
+              <div class="btn-row">
+                <button type="button" class="btn secondary" id="spam-starter" data-i18n="spam.starter">Load 32 example messages</button>
+                <button type="button" class="btn secondary" id="spam-clear" data-i18n="spam.clear">Clear all</button>
+              </div>
+              <div class="spam-lists">
+                <div>
+                  <h4 class="spam-list-title is-spam"><span data-i18n="spam.list_spam">Spam</span> (<span id="spam-n-spam">0</span>)</h4>
+                  <ul id="spam-list-spam" class="spam-list"></ul>
+                </div>
+                <div>
+                  <h4 class="spam-list-title is-normal"><span data-i18n="spam.list_normal">Not spam</span> (<span id="spam-n-normal">0</span>)</h4>
+                  <ul id="spam-list-normal" class="spam-list"></ul>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" style="margin-top:1rem" aria-labelledby="spam-s2">
+              <h3 id="spam-s2" data-i18n="spam.s2_title">2. Train</h3>
+              <button type="button" class="btn" id="spam-train" data-i18n="spam.train">Train</button>
+              <p id="spam-train-msg" class="small" role="status"></p>
+            </section>
+          </div>
+
+          <div>
+            <section class="card" aria-labelledby="spam-s3">
+              <h3 id="spam-s3" data-i18n="spam.s3_title">3. Test a new message</h3>
+              <div class="field">
+                <label for="spam-test" data-i18n="spam.test_label">Message to check</label>
+                <textarea id="spam-test" class="spam-text" rows="3" maxlength="300"></textarea>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="spam-check" data-i18n="spam.check">Check</button>
+              </div>
+              <div id="spam-result" hidden>
+                <p id="spam-verdict" class="spam-verdict" aria-live="polite"></p>
+                <div class="ml-track spam-meter" aria-hidden="true"><span id="spam-meter-fill"></span></div>
+                <p class="small muted" data-i18n="spam.words_key">Each word: red pushes towards spam, green towards not spam, grey was never seen in training.</p>
+                <p id="spam-words" class="spam-words"></p>
+                <p id="spam-explain" class="small"></p>
+              </div>
+              <div class="btn-row" style="margin-top:.75rem">
+                <button type="button" class="btn secondary" id="btn-ask-spam" data-i18n="ask.open">Ask Cikgu</button>
+              </div>
+            </section>
+
+            <section class="card" style="margin-top:1rem" aria-labelledby="spam-s4">
+              <h3 id="spam-s4" data-i18n="spam.top_title">What the model learned</h3>
+              <div class="spam-lists">
+                <div>
+                  <h4 class="spam-list-title is-spam" data-i18n="spam.top_spam">Strongest spam clues</h4>
+                  <ol id="spam-top-spam" class="spam-top"></ol>
+                </div>
+                <div>
+                  <h4 class="spam-list-title is-normal" data-i18n="spam.top_normal">Strongest normal clues</h4>
+                  <ol id="spam-top-normal" class="spam-top"></ol>
+                </div>
+              </div>
+              <p class="small muted" data-i18n="spam.top_note">"×4" means the word is 4 times more common in that kind of message. The model does not understand meaning: small words like "a" or "at" count too, if they happen to appear more in one kind.</p>
+            </section>
+
+            <section class="card" style="margin-top:1rem" aria-labelledby="spam-s5">
+              <h3 id="spam-s5" data-i18n="spam.exp_title">Try these experiments</h3>
+              <ul class="try-list">
+                <li><span data-i18n="spam.exp_few">Too little data: train on only 4 messages.</span><button type="button" class="btn secondary" data-exp="few" data-i18n="pend.try_go">Try it</button></li>
+                <li><span data-i18n="spam.exp_unbalanced">Unbalanced data: 16 spam but only 2 normal messages.</span><button type="button" class="btn secondary" data-exp="unbalanced" data-i18n="pend.try_go">Try it</button></li>
+                <li><span data-i18n="spam.exp_trick">The spammer's trick: misspell the words.</span><button type="button" class="btn secondary" data-exp="trick" data-i18n="pend.try_go">Try it</button></li>
+                <li><span data-i18n="spam.exp_both">An innocent message with a spammy word.</span><button type="button" class="btn secondary" data-exp="both" data-i18n="pend.try_go">Try it</button></li>
+              </ul>
+              <p id="spam-exp-note" class="notice small" aria-live="polite" hidden></p>
+            </section>
+          </div>
+        </div>
+
+        <details class="card" style="margin-top:1rem">
+          <summary><strong data-i18n="spam.how_title">How does it work?</strong></summary>
+          <ol class="ml-explain">
+            <li><strong data-i18n="ai.e1_t">Data</strong> <span data-i18n="spam.e1">Messages with a label: spam or not spam. The model can only be as good as these examples.</span></li>
+            <li><strong data-i18n="spam.e2_t">Counting</strong> <span data-i18n="spam.e2">For every word it counts how many spam messages and how many normal messages contain it. Web links all count as one word, "link".</span></li>
+            <li><strong data-i18n="ai.e4_t">Prediction</strong> <span data-i18n="spam.e3">For a new message it starts from how common spam was in the data, then each word adds evidence one way or the other. This is called Naive Bayes, the method early email spam filters used.</span></li>
+            <li><strong data-i18n="spam.e4_t">Limits</strong> <span data-i18n="spam.e4">It does not understand meaning, only which words appeared before. New tricks fool it until someone adds new examples, which is why real spam filters keep learning.</span></li>
+          </ol>
+        </details>
+      </div>
     </section>
   </main>
 

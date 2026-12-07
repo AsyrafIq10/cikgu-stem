@@ -127,6 +127,14 @@ def test_lab_prompt_uses_the_numbers(monkeypatch):
     assert seen["language"] == "bm"
 
 
+def test_spam_is_a_lab(setup):
+    client, calls, _ = setup
+    body = {**GOOD, "context": {"spam_chance": "85% (spam)", "words_never_seen_in_training": "5 of 5"}, "lab": "spam"}
+    assert client.post("/api/ask", json=body).status_code == 200
+    assert calls["ask"][0][0] == "spam"
+    assert "Naive Bayes" in tutor.LAB_NAMES["spam"]
+
+
 def test_sound_is_a_lab(setup):
     client, calls, _ = setup
     body = {**GOOD, "context": {"measured_frequency": "440.2 Hz", "wavelength_calculated": "79.4 cm"}, "lab": "sound"}

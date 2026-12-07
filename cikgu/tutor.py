@@ -307,6 +307,13 @@ LAB_NAMES = {
         "using f = v / 4(L + e) with e ≈ 0.3 × the tube's width)"
     ),
     "ml": "Computer/AI Lab (training an image classifier in the browser)",
+    "spam": (
+        "Spam filter lab (the student labels example messages as spam or not spam and trains a "
+        "Naive Bayes classifier in the browser: it counts how many spam and normal messages contain "
+        "each word, starts from the share of spam in the training data (the prior), and each known "
+        "word adds evidence; words never seen in training count for nothing, so misspellings fool it; "
+        "unbalanced data biases it; it does not understand meaning)"
+    ),
 }
 
 LAB_PROMPT = """The student is using the {lab} on the CikguKamek STEM website (not Telegram).

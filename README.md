@@ -6,7 +6,7 @@ A learning platform for rural university students, in **Bahasa Malaysia and Engl
 - a **Telegram tutor bot** (`cikgu/`, `app.py`) that answers step by step using Gemini.
 
 Status: bot done (Phases 1–3). Website done (platform spec section 11, steps 1–7): Home, the Pendulum Lab
-(simulation), the Sound Lab (microphone + tone generator), the Computer/AI Lab, Ask Cikgu, the Library and the Telegram guide.
+(simulation), the Sound Lab (microphone + tone generator), the Computer/AI Lab (images and spam filter), Ask Cikgu, the Library and the Telegram guide.
 Lighthouse (mobile, local server): 100 for Performance, Accessibility, Best Practices and SEO on Home;
 95–100 on the other pages. Home is about 71 KB in total.
 
@@ -14,7 +14,7 @@ Lighthouse (mobile, local server): 100 for Performance, Accessibility, Best Prac
 | Route | Page |
 |---|---|
 | `/` | Home: title, about, links to the three sections |
-| `/labs` | Interactive Labs: Pendulum Lab (Physics), Sound Lab (`/labs#sound`) and image-recognition lab (Computer/AI, `/labs#ai`) |
+| `/labs` | Interactive Labs: Pendulum Lab (Physics), Sound Lab (`/labs#sound`), and Computer/AI with two labs: image recognition (`/labs#ai`) and a spam filter (`/labs#spam`) |
 | `/library` | Library: browse and search student books, open one (`/library#book=<id>`), make your own |
 | `/telegram` | Telegram guide: Open button + QR code, 5 steps as phone mockups, sample chat, commands |
 
@@ -42,6 +42,15 @@ Lighthouse (mobile, local server): 100 for Performance, Accessibility, Best Prac
   correction e = intercept ÷ slope, compared with the theory at the air temperature.
   **Microphone needs HTTPS or localhost:** it works on `http://localhost:8000` and on the Vercel site,
   but not on `http://<your-PC-IP>:8000` from a phone.
+- **Spam filter lab** (`public/js/spam-lab.js`, maths and starter messages in `spam-filter.js`,
+  `/labs#spam`; a switch at the top of the Computer/AI tab chooses Images or Spam filter): students label
+  messages as spam or not spam (or load 32 Malaysian-style examples in BM and EN), press Train, and test
+  new messages. A Naive Bayes classifier counts, for every word, how many spam and normal messages
+  contain it; links count as one word. The result shows the spam chance, each word coloured by which way
+  it pushed (grey = never seen), the starting point from the share of spam in the data, and the
+  strongest clues the model learned. Four experiments: too little data, unbalanced data, misspelt words
+  that get past it until retrained, and a false positive ("free"). Messages are kept only in the
+  browser (localStorage), never uploaded.
 - **Computer/AI Lab** (`public/js/ml-lab.js`): the student makes 2–3 classes, each with a short
   name and a description of which photos belong in it (shown again next to the prediction, so
   everyone knows what is being tested), adds up to 20 photos per class (hold-to-capture from the
