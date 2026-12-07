@@ -13,7 +13,7 @@
 
 import { t, onLangChange } from "./i18n.js";
 import {
-  MAX_CLASSES, MIN_CLASSES, MAX_EXAMPLES, trainingCheck, chooseK,
+  MAX_CLASSES, MIN_CLASSES, MAX_EXAMPLES, MAX_DESC, trainingCheck, chooseK, cleanDescription,
   rankConfidences, confidenceSummary, cleanName, centerSquare,
 } from "./ml-helpers.js";
 
@@ -46,6 +46,7 @@ export function initMlLab() {
   const testFile = el("ml-test-file");
   const testImg = el("ml-test-img");
   const result = el("ml-result");
+  const resultDesc = el("ml-result-desc");
   const bars = el("ml-bars");
 
   let tf, model, classifier;            // set after the download
@@ -61,7 +62,7 @@ export function initMlLab() {
   scratch.width = scratch.height = SIZE;
 
   function newClass() {
-    return { name: "", examples: [] }; // example: { thumb, features }
+    return { name: "", desc: "", examples: [] }; // example: { thumb, features }
   }
   const nameOf = (c, i) => cleanName(c.name, t("ai.class_default", { n: i + 1 }));
 
@@ -177,6 +178,7 @@ export function initMlLab() {
     stopLive();
     lastTest = null;
     result.textContent = "";
+    resultDesc.textContent = "";
     bars.replaceChildren();
     testImg.hidden = true;
   }
@@ -232,6 +234,9 @@ export function initMlLab() {
     if (!lastTest) return;
     const [top] = lastTest.rows;
     result.textContent = t("ai.result", { name: top.name, pct: Math.round(top.value * 100) });
+    // Remind everyone what that class was meant to be.
+    const desc = cleanDescription(classes[top.index]?.desc);
+    resultDesc.textContent = desc ? t("ai.result_desc", { name: top.name, desc }) : "";
     bars.replaceChildren(...lastTest.rows.map(({ name, value }) => {
       const row = document.createElement("div");
       row.className = "ml-bar";
@@ -323,6 +328,19 @@ export function initMlLab() {
     count.textContent = t("ai.count", { n: cls.examples.length, max: MAX_EXAMPLES });
     head.append(input, count);
 
+    // What photos belong in this class, so anyone testing knows what it is meant to recognise.
+    const desc = document.createElement("textarea");
+    desc.className = "ml-class-desc";
+    desc.rows = 2;
+    desc.maxLength = MAX_DESC;
+    desc.value = cls.desc;
+    desc.placeholder = t(`ai.desc_ph_${Math.min(i + 1, 3)}`);
+    desc.setAttribute("aria-label", t("ai.class_desc", { n: i + 1 }));
+    desc.addEventListener("input", () => {
+      cls.desc = desc.value;
+      if (lastTest) renderResult();
+    });
+
     const thumbs = document.createElement("div");
     thumbs.className = "ml-thumbs";
     thumbs.append(...cls.examples.slice(-8).map((ex) => ex.thumb));
@@ -385,7 +403,7 @@ export function initMlLab() {
       remove.addEventListener("click", () => { classes = classes.filter((c) => c !== cls); examplesChanged(); });
       row.append(remove);
     }
-    card.append(head, thumbs, row);
+    card.append(head, desc, thumbs, row);
     return card;
   }
 
@@ -425,7 +443,7 @@ export function initMlLab() {
     classes.forEach((c, i) => items.push({
       label: t("ai.class_default", { n: i + 1 }),
       key: `class_${i + 1}`,
-      value: `${nameOf(c, i)}: ${t("ai.count_short", { n: c.examples.length })}`,
+      value: `${nameOf(c, i)}${cleanDescription(c.desc) ? ` (${cleanDescription(c.desc)})` : ""}: ${t("ai.count_short", { n: c.examples.length })}`,
     }));
     if (lastTest?.rows.length) {
       items.push(

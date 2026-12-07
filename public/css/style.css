@@ -313,6 +313,12 @@ select, input[type="number"] {
   border: 1px solid var(--line); border-radius: 10px; font: inherit; font-weight: 600; background: var(--card);
 }
 .ml-class-head span { flex: none; }
+.ml-class-desc {
+  display: block; width: 100%; min-height: 44px; margin-bottom: .5rem; padding: .5rem .75rem; resize: vertical;
+  border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: .9rem; background: var(--card);
+}
+.ml-result-desc { margin: 0 0 .5rem; }
+.ml-result-desc:empty { display: none; }
 .ml-thumbs { display: flex; flex-wrap: wrap; gap: 4px; min-height: 44px; align-items: center; margin-bottom: .5rem; }
 .ml-thumbs canvas { width: 40px; height: 40px; border-radius: 6px; }
 .ml-hold { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

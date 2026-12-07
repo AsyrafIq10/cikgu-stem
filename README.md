@@ -42,9 +42,10 @@ Lighthouse (mobile, local server): 100 for Performance, Accessibility, Best Prac
   correction e = intercept ÷ slope, compared with the theory at the air temperature.
   **Microphone needs HTTPS or localhost:** it works on `http://localhost:8000` and on the Vercel site,
   but not on `http://<your-PC-IP>:8000` from a phone.
-- **Computer/AI Lab** (`public/js/ml-lab.js`): the student makes 2–3 classes, adds photos
-  (hold-to-capture from the camera, or the gallery), presses Train, then tests with the camera
-  or a photo and sees confidence bars. Everything runs in the browser; no photo is uploaded.
+- **Computer/AI Lab** (`public/js/ml-lab.js`): the student makes 2–3 classes, each with a short
+  name and a description of which photos belong in it (shown again next to the prediction, so
+  everyone knows what is being tested), adds up to 20 photos per class (hold-to-capture from the
+  camera, or the gallery), presses Train, then tests with the camera or a photo and sees confidence bars. Everything runs in the browser; no photo is uploaded.
   MobileNet v1 (width 0.25) turns each photo into 256 features; a KNN classifier (k = 5) stores them.
   Nothing heavy loads until the student presses **Download (2.2 MB)**:
   TensorFlow.js 4.22 from jsDelivr (pinned versions with integrity hashes, about 300 KB) and the

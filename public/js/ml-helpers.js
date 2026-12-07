@@ -3,9 +3,10 @@
 export const MIN_CLASSES = 2;
 export const MAX_CLASSES = 3;
 export const GOOD_EXAMPLES = 10;   // advise at least this many per class
-export const MAX_EXAMPLES = 40;    // per class: keeps memory small on cheap phones
+export const MAX_EXAMPLES = 20;    // per class: enough to learn, quick to collect, light on cheap phones
 export const K = 5;                // neighbours that vote in KNN
 export const MAX_NAME = 20;        // characters in a class name
+export const MAX_DESC = 80;        // characters in a class description
 
 /**
  * Can we train yet? classes: [{ name, count }].
@@ -31,7 +32,7 @@ export function chooseK(totalExamples) {
  */
 export function rankConfidences(names, confidences) {
   return names
-    .map((name, i) => ({ name, value: Number(confidences?.[i] ?? confidences?.[String(i)] ?? 0) }))
+    .map((name, i) => ({ name, index: i, value: Number(confidences?.[i] ?? confidences?.[String(i)] ?? 0) }))
     .sort((a, b) => b.value - a.value);
 }
 
@@ -44,6 +45,11 @@ export function confidenceSummary(rows) {
 export function cleanName(name, fallback) {
   const clean = String(name ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_NAME);
   return clean || fallback;
+}
+
+/** A class description ("which photos go here"): trimmed and shortened; may be empty. */
+export function cleanDescription(text) {
+  return String(text ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_DESC);
 }
 
 /**

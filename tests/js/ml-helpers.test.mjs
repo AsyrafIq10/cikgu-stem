@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  trainingCheck, chooseK, rankConfidences, confidenceSummary, cleanName, centerSquare, K, MAX_NAME,
+  trainingCheck, chooseK, rankConfidences, confidenceSummary, cleanName, cleanDescription, centerSquare, K, MAX_NAME, MAX_DESC, MAX_EXAMPLES,
 } from "../../public/js/ml-helpers.js";
 
 test("training needs photos in at least two classes, and none empty", () => {
@@ -23,6 +23,7 @@ test("confidences are ranked and summarised", () => {
   const rows = rankConfidences(["pen", "book", "hand"], { 0: 0.2, 1: 0.8 });
   assert.deepEqual(rows.map((r) => r.name), ["book", "pen", "hand"]);
   assert.equal(rows[2].value, 0); // a class with no votes shows 0%
+  assert.equal(rows[0].index, 1);  // which class it was, to find its description
   assert.equal(confidenceSummary(rows), "book 80%, pen 20%, hand 0%");
 });
 
@@ -30,6 +31,16 @@ test("class names are tidied, shortened, or defaulted", () => {
   assert.equal(cleanName("  pen   cap ", "Class 1"), "pen cap");
   assert.equal(cleanName("", "Class 1"), "Class 1");
   assert.equal(cleanName("x".repeat(50), "C").length, MAX_NAME);
+});
+
+test("class descriptions are tidied and shortened, and may be empty", () => {
+  assert.equal(cleanDescription("  any pen,\t on   a desk "), "any pen, on a desk");
+  assert.equal(cleanDescription(undefined), "");
+  assert.equal(cleanDescription("y".repeat(200)).length, MAX_DESC);
+});
+
+test("20 photos per class at most", () => {
+  assert.equal(MAX_EXAMPLES, 20);
 });
 
 test("centre square of a camera frame", () => {
