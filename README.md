@@ -5,15 +5,15 @@ A learning platform for rural university students, in **Bahasa Malaysia and Engl
   Plain HTML/CSS/JS, works offline after the first visit;
 - a **Telegram tutor bot** (`cikgu/`, `app.py`) that answers step by step using Gemini.
 
-Status: bot done (Phases 1–3). Website: shell, Home, the Pendulum Lab, the Computer/AI Lab, Ask Cikgu and the Telegram guide done;
-Library is next.
+Status: bot done (Phases 1–3). Website: shell, Home, the Pendulum Lab, the Computer/AI Lab, Ask Cikgu, the Telegram guide and
+the Library done; sensor mode, polish and a Lighthouse pass are next.
 
 ## Website
 | Route | Page |
 |---|---|
 | `/` | Home: title, about, links to the three sections |
 | `/labs` | Interactive Labs: Pendulum Lab (Physics) and image-recognition lab (Computer/AI, `/labs#ai`) |
-| `/library` | Library (coming soon) |
+| `/library` | Library: browse and search student books, open one (`/library#book=<id>`), make your own |
 | `/telegram` | Telegram guide: Open button + QR code, 5 steps as phone mockups, sample chat, commands |
 
 - **BM / EN** toggle in the header, saved in the browser (`localStorage`). All text is in `public/js/i18n.js`.
@@ -31,6 +31,14 @@ Library is next.
   TensorFlow.js 4.22 from jsDelivr (pinned versions with integrity hashes, about 300 KB) and the
   model from `public/models/mobilenet_v1_025/` (1.9 MB, self-hosted because TF Hub now redirects to
   short-lived Kaggle links that can't be cached). The service worker keeps both, so the lab works offline.
+- **Library:** students make subject books (title, subject, BM/EN, description) and add PDF/PNG/JPG
+  files (up to 4 MB each, 10 per book) and text notes. No login: the phone keeps a random device ID
+  and edit token in `localStorage`; the server stores only their hashes, and only that phone can edit
+  or delete its books. Files are checked by their real bytes, not just the name. Each book has
+  **Report** (3 reports hide it from the list) and **Ask Cikgu about this book**, which reads the
+  notes and the text of its PDFs (pulled out with `pypdf` at upload time) and names the files it used.
+  Files go to **Vercel Blob** (public store); locally, to `.local-blob/` unless `.env` has a
+  `BLOB_READ_WRITE_TOKEN`. The 4 MB cap is because Vercel Functions accept at most 4.5 MB per request.
 - **Telegram guide:** links to `@CikguSTEM_bot`. The QR code is a 1 KB SVG drawn once by
   `scripts/make_qr.py` (no QR library in the browser). If the bot username changes, update
   `BOT_USERNAME` there and the link in `telegram.html`, then run `python scripts/make_qr.py`.
@@ -40,7 +48,7 @@ Library is next.
   (change with `ASK_PER_MINUTE`, `ASK_PER_DAY`, `ASK_SITE_PER_DAY`). Visitors are counted by a
   keyed hash of their IP; the IP itself is never stored.
 
-Run the website locally (pages + `/api/ask`, using the keys in your `.env`):
+Run the website locally (pages + all `/api` routes, using the keys in your `.env`):
 ```powershell
 pip install -r requirements-dev.txt
 python scripts/serve.py
@@ -81,11 +89,16 @@ cikgu/
   quiz.py       quiz generation, feedback and scoring
   store.py      Upstash Redis helpers (users, history, topics, quizzes, dedupe)
   bot.py        handlers: commands, text, voice, photos, buttons, quiz, progress
+  library.py    Library books, files, notes, reports (Redis) + PDF text
+  library_api.py  /api/books... routes and input checks
+  blobstore.py  file storage: Vercel Blob, or .local-blob/ when developing
+  web.py        shared by website routes: hashed visitor ID, rate limits
 scripts/
   poll.py       run the bot locally with long polling
   set_webhook.py  point Telegram at the Vercel URL (or --info / --delete)
   serve.py      run the website locally: public/ with clean URLs + the /api routes
   make_qr.py    redraw public/img/telegram-qr.svg (only if the bot username changes)
+  seed_library.py  add (or --remove) 3 sample Library books
 tests/          offline tests (no real API calls); tests/js/ for the website (node --test)
 ```
 
@@ -158,15 +171,21 @@ Vercel runs `app.py` as a serverless function. Telegram sends each message to
    Adding the Upstash values by hand reuses the database you already have, so your progress carries over.
    (If you use the Upstash integration from the Vercel Marketplace instead, check which variable names it
    created: the code accepts `UPSTASH_REDIS_REST_URL`/`_TOKEN` or `KV_REST_API_URL`/`_TOKEN`.)
-5. **Deploy**, then open `https://<your-project>.vercel.app/api/health`. You should see `{"name":"Cikgu STEM","status":"ok"}`.
+5. **Create the Library's file storage**: in the project, open **Storage** -> **Create** ->
+   **Blob**, choose **Public** access (it can't be changed later), and connect it to this project
+   for Production (and Preview if you want). No token to copy: the function finds the store
+   through `BLOB_STORE_ID` and Vercel's built-in OIDC login. Then redeploy.
+   Add the sample books once from your PC: `python scripts/seed_library.py`
+   (it writes to the Upstash database in your `.env`; `--remove` takes them out again).
+6. **Deploy**, then open `https://<your-project>.vercel.app/api/health`. You should see `{"name":"Cikgu STEM","status":"ok"}`.
    The website is at `https://<your-project>.vercel.app/`.
    Use the main production address, not a preview URL: preview URLs may ask for a Vercel login, which Telegram can't do.
-6. **Stop the local bot** (`Ctrl+C` in the terminal running `poll.py`), then point Telegram at Vercel:
+7. **Stop the local bot** (`Ctrl+C` in the terminal running `poll.py`), then point Telegram at Vercel:
    ```powershell
    python scripts/set_webhook.py https://<your-project>.vercel.app
    ```
    Check it any time with `python scripts/set_webhook.py --info`.
-7. **Test from your phone.** If something fails, open the project in Vercel -> **Logs**.
+8. **Test from your phone.** If something fails, open the project in Vercel -> **Logs**.
 
 Switching back to local development: `poll.py` deletes the webhook automatically. When you are done,
 run `set_webhook.py` again to give Telegram back to Vercel. Environment-variable changes in Vercel

@@ -8,7 +8,7 @@
 //
 // When you change any shell file, bump VERSION so phones fetch the new files.
 
-const VERSION = "v4";
+const VERSION = "v5";
 const SHELL_CACHE = `ck-shell-${VERSION}`;
 const CDN_CACHE = "ck-cdn"; // kept across versions: libraries are big and rarely change
 const MODEL_CACHE = "ck-models"; // AI model files (public/models/), saved on first use, kept across versions
@@ -30,6 +30,8 @@ const SHELL = [
   "/js/ask-cikgu.js",
   "/js/ml-lab.js",
   "/js/ml-helpers.js",
+  "/js/library.js",
+  "/js/lib-helpers.js",
   "/manifest.webmanifest",
   "/icons/icon.svg",
   "/icons/icon-192.png",
@@ -59,7 +61,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
 
   if (url.origin === location.origin) {
-    if (url.pathname.startsWith("/api/")) return; // network only
+    if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/local-blob/")) return; // network only
     if (url.pathname.startsWith("/models/")) return event.respondWith(cacheFirst(request, MODEL_CACHE));
     event.respondWith(staleWhileRevalidate(event));
   } else if (url.protocol === "https:") {

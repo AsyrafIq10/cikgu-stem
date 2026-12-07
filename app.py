@@ -2,6 +2,7 @@
 
 - POST /api/webhook: Telegram sends every bot update here.
 - POST /api/ask: the website's "Ask Cikgu" panel (lab questions).
+- /api/books...: the Library (cikgu/library_api.py).
 - GET /api/health: a simple "is it up?" check.
 The static website lives in public/ and is served by the Vercel CDN, not by this app.
 
@@ -13,11 +14,8 @@ Local testing: scripts/poll.py for the bot; scripts/serve.py for the website plu
 tests/test_webhook.py and tests/test_ask.py check this file without a server.
 """
 
-import hashlib
-import hmac
 import logging
 import secrets
-import time
 from typing import Literal
 
 from fastapi import FastAPI, Header, HTTPException, Request
@@ -25,12 +23,13 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 
-from cikgu import bot, config, store, tutor
+from cikgu import bot, config, library_api, store, tutor, web
 
 config.setup_logging()
 log = logging.getLogger("webhook")
 
 app = FastAPI(title="Cikgu STEM", docs_url=None, redoc_url=None)
+library_api.setup(app)  # /api/books... (the Library)
 
 
 @app.get("/api/health")
@@ -101,31 +100,9 @@ class AskRequest(BaseModel):
         return value
 
 
-def _client_id(request: Request) -> str:
-    """A hash of the visitor's IP address (we never store the IP itself).
-
-    On Vercel, the first address in X-Forwarded-For is the visitor.
-    The hash is keyed with a server secret so it can't be reversed by guessing IPs.
-    """
-    forwarded = request.headers.get("x-forwarded-for", "")
-    ip = forwarded.split(",")[0].strip() or (request.client.host if request.client else "unknown")
-    key = (config.WEBHOOK_SECRET or "cikgu-local").encode()
-    return hmac.new(key, ip.encode(), hashlib.sha256).hexdigest()[:16]
-
-
-def _rate_limited(client: str) -> bool:
-    """Per visitor: a few questions a minute and a daily cap. Site-wide: a daily cap
-    that protects the free Gemini quota. If Redis is down, don't block students."""
-    day = time.strftime("%Y%m%d", time.gmtime())
-    try:
-        return (
-            store.over_limit(f"rl:ask:min:{client}", config.ASK_PER_MINUTE, 60)
-            or store.over_limit(f"rl:ask:day:{client}:{day}", config.ASK_PER_DAY, 86400)
-            or store.over_limit(f"rl:ask:all:{day}", config.ASK_SITE_PER_DAY, 86400)
-        )
-    except Exception:  # noqa: BLE001 - rate limiting must never break the feature
-        log.exception("Rate limiter failed; allowing the request")
-        return False
+# Shared with the Library routes (cikgu/web.py).
+_client_id = web.client_id
+_rate_limited = web.ask_limited
 
 
 @app.post("/api/ask")

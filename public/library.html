@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="/css/style.css">
   <script type="module" src="/js/nav.js"></script>
+  <script type="module" src="/js/library.js"></script>
 </head>
 <body data-title="library.doc_title">
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -32,13 +33,127 @@
   <main id="main">
     <p id="offline-banner" class="notice" role="status" hidden data-i18n="offline">You are offline. Pages you have opened before still work.</p>
 
-    <section class="hero">
-      <h1 data-i18n="library.title">Library</h1>
-    </section>
-    <section class="card">
-      <span class="eyebrow" data-i18n="soon">Coming soon</span>
-      <p data-i18n="library.soon">Here students will create subject books and share notes and PDF files. This page is being built.</p>
-    </section>
+    <!-- List view -->
+    <div id="lib-list-view">
+      <section class="hero">
+        <h1 data-i18n="library.title">Library</h1>
+        <p class="lead" data-i18n="lib.lead">Subject books made by students: notes, PDFs and pictures. Read them, or make your own.</p>
+      </section>
+      <p class="notice small" data-i18n="lib.notice">Only upload material you made or are allowed to share. No copyrighted textbooks.</p>
+
+      <form class="lib-toolbar" id="lib-search" role="search">
+        <label class="sr-only" for="lib-q" data-i18n="lib.search_label">Search books</label>
+        <input type="search" id="lib-q" maxlength="80" data-i18n-placeholder="lib.search_ph" placeholder="Search title, topic or name">
+        <label class="sr-only" for="lib-subject" data-i18n="lib.subject">Subject</label>
+        <select id="lib-subject">
+          <option value="" data-i18n="lib.all_subjects">All subjects</option>
+        </select>
+      </form>
+      <button type="button" class="btn" id="lib-new" data-i18n="lib.new">+ New book</button>
+
+      <p id="lib-status" class="small muted" role="status"></p>
+      <ul id="lib-books" class="lib-books"></ul>
+    </div>
+
+    <!-- One book -->
+    <div id="lib-book-view" hidden>
+      <button type="button" class="btn secondary" id="lib-back" data-i18n="lib.back">← All books</button>
+      <article class="card lib-book" style="margin-top:1rem">
+        <span class="eyebrow" id="bk-subject"></span>
+        <h1 id="bk-title" class="lib-book-title"></h1>
+        <p class="small muted" id="bk-meta"></p>
+        <p id="bk-desc"></p>
+        <div class="btn-row" id="bk-owner-tools" hidden>
+          <button type="button" class="btn secondary" id="bk-edit" data-i18n="lib.edit">Edit</button>
+          <button type="button" class="btn secondary danger" id="bk-delete" data-i18n="lib.delete_book">Delete book</button>
+        </div>
+      </article>
+
+      <section class="card" style="margin-top:1rem" aria-labelledby="bk-mat-title">
+        <h2 id="bk-mat-title" data-i18n="lib.materials">Materials</h2>
+        <ul id="bk-materials" class="lib-materials"></ul>
+        <p id="bk-empty" class="small muted" data-i18n="lib.no_materials" hidden>No materials yet.</p>
+
+        <div id="bk-add" hidden>
+          <h3 data-i18n="lib.add_file">Add a file</h3>
+          <p class="small muted" data-i18n="lib.file_rules">PDF, PNG or JPG, up to 4 MB each, 10 files per book.</p>
+          <button type="button" class="btn secondary" id="bk-pick" data-i18n="lib.pick">Choose files</button>
+          <input type="file" id="bk-file" accept="application/pdf,image/png,image/jpeg,.pdf,.png,.jpg,.jpeg" multiple hidden>
+          <p id="bk-upload-msg" class="small" role="status"></p>
+
+          <h3 data-i18n="lib.add_note">Add a text note</h3>
+          <form id="bk-note-form" class="lib-form">
+            <label for="bk-note-title" data-i18n="lib.note_title">Note title</label>
+            <input id="bk-note-title" maxlength="80" required>
+            <label for="bk-note-text" data-i18n="lib.note_text">Note</label>
+            <textarea id="bk-note-text" rows="5" maxlength="5000" required></textarea>
+            <button type="submit" class="btn" data-i18n="lib.save_note">Save note</button>
+            <p id="bk-note-msg" class="small" role="status"></p>
+          </form>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:1rem" aria-labelledby="bk-ask-title">
+        <h2 id="bk-ask-title" data-i18n="lib.ask_title">Ask Cikgu about this book</h2>
+        <p class="small muted" data-i18n="lib.ask_hint">Cikgu reads the notes and PDFs in this book and answers in your language.</p>
+        <form id="bk-ask-form" class="lib-form">
+          <label for="bk-question" class="sr-only" data-i18n="lib.ask_label">Your question</label>
+          <textarea id="bk-question" rows="2" maxlength="300" required data-i18n-placeholder="lib.ask_ph"></textarea>
+          <button type="submit" class="btn" id="bk-ask-send" data-i18n="ask.send">Send</button>
+        </form>
+        <div id="bk-answer" class="ask-answer" aria-live="polite" hidden></div>
+        <p class="small muted" data-i18n="ask.disclaimer">AI answers can be wrong. Check with your notes or lecturer.</p>
+      </section>
+
+      <p style="margin-top:1rem"><button type="button" class="btn secondary" id="bk-report" data-i18n="lib.report">Report this book</button></p>
+    </div>
+
+    <!-- Create / edit a book -->
+    <dialog id="lib-form-dialog" class="ask-dialog" aria-labelledby="lib-form-title">
+      <form id="lib-form" class="ask-panel lib-form" method="dialog">
+        <div class="ask-head">
+          <h2 id="lib-form-title" data-i18n="lib.new_title">New book</h2>
+          <button type="button" class="icon-btn" data-close data-i18n-aria="ask.close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div id="lib-nick-field">
+          <label for="lib-nick" data-i18n="lib.nickname">Your nickname (shown on your books)</label>
+          <input id="lib-nick" minlength="2" maxlength="24" required autocomplete="nickname">
+          <p class="small muted" data-i18n="lib.nick_hint">No account needed. This phone remembers that the books you make are yours.</p>
+        </div>
+        <label for="lib-title" data-i18n="lib.title_label">Title</label>
+        <input id="lib-title" minlength="3" maxlength="80" required>
+        <label for="lib-form-subject" data-i18n="lib.subject">Subject</label>
+        <select id="lib-form-subject" required></select>
+        <fieldset class="lib-lang">
+          <legend data-i18n="lib.lang">Language of the book</legend>
+          <label><input type="radio" name="lib-lang" value="bm" checked> Bahasa Malaysia</label>
+          <label><input type="radio" name="lib-lang" value="en"> English</label>
+        </fieldset>
+        <label for="lib-desc" data-i18n="lib.desc">Short description</label>
+        <textarea id="lib-desc" rows="3" maxlength="300"></textarea>
+        <p id="lib-form-msg" class="small" role="status"></p>
+        <button type="submit" class="btn" id="lib-form-save" data-i18n="lib.save">Save</button>
+      </form>
+    </dialog>
+
+    <!-- Report -->
+    <dialog id="lib-report-dialog" class="ask-dialog" aria-labelledby="lib-report-title">
+      <form id="lib-report-form" class="ask-panel lib-form" method="dialog">
+        <div class="ask-head">
+          <h2 id="lib-report-title" data-i18n="lib.report">Report this book</h2>
+          <button type="button" class="icon-btn" data-close data-i18n-aria="ask.close"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <label for="lib-report-reason" data-i18n="lib.report_why">What is wrong?</label>
+        <select id="lib-report-reason">
+          <option value="copyright" data-i18n="lib.r_copyright">Copyrighted material</option>
+          <option value="wrong" data-i18n="lib.r_wrong">Wrong or misleading content</option>
+          <option value="offensive" data-i18n="lib.r_offensive">Offensive or spam</option>
+          <option value="other" data-i18n="lib.r_other">Something else</option>
+        </select>
+        <p id="lib-report-msg" class="small" role="status"></p>
+        <button type="submit" class="btn" data-i18n="lib.report_send">Send report</button>
+      </form>
+    </dialog>
   </main>
 
   <footer><p data-i18n="footer">CikguKamek STEM · For rural university students · BM and English</p></footer>

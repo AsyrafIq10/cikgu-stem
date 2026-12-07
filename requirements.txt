@@ -3,3 +3,6 @@ httpx>=0.27
 google-genai>=1.0
 upstash-redis>=1.0
 python-dotenv>=1.0
+# Library: Vercel Blob storage (the official SDK is vercel-blob 0.5+; older releases were a different package)
+vercel-blob>=0.6,<0.7
+pypdf>=7

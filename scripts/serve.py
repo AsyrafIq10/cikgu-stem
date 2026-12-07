@@ -6,14 +6,16 @@ Usage (from the project folder, with the venv active):
 
 - Pages come from public/, with Vercel's "cleanUrls": /labs serves labs.html
   and /labs.html redirects to /labs.
-- /api/ask, /api/health and /api/webhook come from app.py (the same FastAPI app
-  Vercel runs), so "Ask Cikgu" works locally. It reads your keys from .env.
+- /api/... (ask, books, health, webhook) come from app.py (the same FastAPI app
+  Vercel runs), so Ask Cikgu and the Library work locally. It reads your keys from .env.
+- Library files go to Vercel Blob if .env has BLOB_READ_WRITE_TOKEN, else to .local-blob/.
 - Service workers need HTTPS or localhost, so open http://localhost:<port>, not your IP.
 
 Needs uvicorn (in requirements-dev.txt): pip install -r requirements-dev.txt
 """
 
 import mimetypes
+import os
 import sys
 from pathlib import Path
 
@@ -24,6 +26,11 @@ from starlette.staticfiles import StaticFiles
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
 sys.path.insert(0, str(ROOT))  # so "import app" finds app.py
+
+# Library uploads: without a BLOB_READ_WRITE_TOKEN in .env, save files in .local-blob/
+# (served at /local-blob/...) instead of Vercel Blob. See cikgu/blobstore.py.
+LOCAL_BLOB = ROOT / ".local-blob"
+os.environ.setdefault("CIKGU_LOCAL_BLOB_DIR", str(LOCAL_BLOB))
 
 from app import app  # noqa: E402  (import after fixing sys.path)
 
@@ -53,6 +60,8 @@ class CleanStaticFiles(StaticFiles):
 
 
 # The /api routes in app.py are matched first; everything else is a static file.
+LOCAL_BLOB.mkdir(exist_ok=True)
+app.mount("/local-blob", StaticFiles(directory=LOCAL_BLOB), name="local-blob")
 app.mount("/", CleanStaticFiles(directory=PUBLIC, html=True), name="public")
 
 
