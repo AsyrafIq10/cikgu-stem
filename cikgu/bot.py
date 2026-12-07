@@ -33,6 +33,7 @@ HELP = (
     "/lite - jawapan pendek, jimat data / short answers, saves data\n"
     "/quiz - kuiz 3 soalan tentang topik terakhir / 3-question quiz on your last topic\n"
     "/progress - kemajuan anda / your progress\n"
+    "/check - semak mesej penipuan / check a suspicious message\n"
     "/help - bantuan / help"
 )
 
@@ -106,6 +107,71 @@ PROGRESS_TEXTS = {
     },
 }
 
+# The menu next to the message box in Telegram (set by scripts/set_webhook.py).
+COMMAND_MENU = {
+    "en": [
+        ("check", "Check if a message is a scam"),
+        ("quiz", "3-question quiz on your last topic"),
+        ("progress", "Your topics and quiz scores"),
+        ("lite", "Short answers, saves data (on/off)"),
+        ("language", "Change the answer language"),
+        ("help", "List all commands"),
+        ("start", "Start again"),
+    ],
+    "ms": [
+        ("check", "Semak sama ada mesej itu penipuan"),
+        ("quiz", "Kuiz 3 soalan tentang topik terakhir"),
+        ("progress", "Topik dan skor kuiz anda"),
+        ("lite", "Jawapan pendek, jimat data (hidup/tutup)"),
+        ("language", "Tukar bahasa jawapan"),
+        ("help", "Senarai semua arahan"),
+        ("start", "Mula semula"),
+    ],
+}
+
+CHECK_TEXTS = {
+    "bm": {
+        "prompt": (
+            "🔎 Hantar atau forward mesej yang mencurigakan sekarang (teks atau tangkapan skrin). "
+            "Cikgu akan semak sama ada ia nampak seperti penipuan.\n"
+            "Cikgu tidak menyimpan mesej itu."
+        ),
+        "forwarded": "📨 Mesej yang di-forward: Cikgu semak sama ada ia penipuan. (Untuk bertanya soalan, taip sendiri.)",
+        "likely_scam": "🚨 Kemungkinan besar PENIPUAN",
+        "suspicious": "⚠️ Mencurigakan",
+        "looks_normal": "✅ Nampak seperti mesej biasa",
+        "unclear": "❓ Cikgu tak pasti",
+        "signs": "Tanda amaran:",
+        "todo": "Apa perlu buat:",
+        "footer": (
+            "Ini panduan sahaja, bukan jaminan. Jangan beri TAC/OTP kepada sesiapa, dan berhati-hati dengan pautan. "
+            "Jika sudah hilang wang, hubungi NSRC di 997 segera.\n"
+            "Cikgu tidak menyimpan mesej ini."
+        ),
+        "no_voice": "Untuk /check, hantar teks atau tangkapan skrin mesej itu, bukan nota suara.",
+    },
+    "en": {
+        "prompt": (
+            "🔎 Send or forward the suspicious message now (text or a screenshot). "
+            "Cikgu will check whether it looks like a scam.\n"
+            "Cikgu does not save the message."
+        ),
+        "forwarded": "📨 Forwarded message: Cikgu checked whether it is a scam. (To ask a question, type it yourself.)",
+        "likely_scam": "🚨 Likely a SCAM",
+        "suspicious": "⚠️ Suspicious",
+        "looks_normal": "✅ Looks like a normal message",
+        "unclear": "❓ Cikgu is not sure",
+        "signs": "Warning signs:",
+        "todo": "What to do:",
+        "footer": (
+            "This is a guide, not a guarantee. Never give anyone your TAC/OTP, and be careful with links. "
+            "If you have already lost money, call the NSRC on 997 straight away.\n"
+            "Cikgu did not save this message."
+        ),
+        "no_voice": "For /check, send the message as text or a screenshot, not a voice note.",
+    },
+}
+
 LANGUAGE_SET = {
     "bm": "Baik! Cikgu akan jawab dalam Bahasa Malaysia.",
     "en": "Got it! Cikgu will reply in English.",
@@ -173,8 +239,18 @@ def handle_message(message: dict) -> None:
     document = message.get("document") or {}
 
     if text.startswith("/"):
-        handle_command(chat_id, user_id, text)
-    elif text:
+        handle_command(chat_id, user_id, text, message)
+        return
+
+    # /check: a message forwarded to the bot, or the next message after /check, is checked
+    # for scams and NOT treated as a question (so it is never saved in the chat history).
+    forwarded = "forward_origin" in message or "forward_date" in message
+    pending = store.take_check_pending(user_id)
+    if forwarded or pending:
+        handle_check_message(chat_id, user_id, message, note_forwarded=forwarded and not pending)
+        return
+
+    if text:
         handle_question(chat_id, user_id, text)
     elif "voice" in message:
         voice = message["voice"]
@@ -193,9 +269,14 @@ def handle_message(message: dict) -> None:
         telegram.send_message(chat_id, UNSUPPORTED)
 
 
-def handle_command(chat_id: int, user_id: int, text: str) -> None:
+def handle_command(chat_id: int, user_id: int, text: str, message: dict | None = None) -> None:
     # "/start@CikguBot hello" -> "/start"
     command = text.split()[0].split("@")[0].lower()
+
+    if command == "/check":
+        start_check(chat_id, user_id, text, message or {})
+        return
+    store.take_check_pending(user_id)  # any other command cancels a waiting /check
 
     if command == "/start":
         store.get_user(user_id)  # creates the user record on first contact
@@ -450,3 +531,92 @@ def show_progress(chat_id: int, user_id: int) -> None:
     user = store.get_user(user_id)
     language = conversation_language(user, store.get_history(user_id))
     telegram.send_message(chat_id, progress_text(store.get_topics(user_id), language))
+
+
+# ---------------------------------------------------------------------------
+# /check: does a message look like a scam?
+# Privacy: the message text or screenshot is passed to Gemini once and then forgotten.
+# It is never saved (no chat history, no topic, nothing in Redis) and never logged.
+# Redis only holds a 5-minute "waiting for a message" flag after a bare /check.
+# ---------------------------------------------------------------------------
+
+def check_language(user_id: int) -> str:
+    """The student's language: the saved one, or the language of their last question.
+
+    Not the language of the message being checked: a scam in English sent to a
+    student who chats in BM should still get a reply in BM.
+    """
+    return conversation_language(store.get_user(user_id), store.get_history(user_id))
+
+
+def start_check(chat_id: int, user_id: int, text: str, message: dict) -> None:
+    """/check <text>, /check as a reply to a message, or a bare /check (then wait)."""
+    parts = text.split(maxsplit=1)
+    inline = parts[1].strip() if len(parts) > 1 else ""
+    if inline:
+        run_check(chat_id, user_id, text=inline)
+        return
+    replied = message.get("reply_to_message")
+    if replied:
+        handle_check_message(chat_id, user_id, replied)
+        return
+    store.set_check_pending(user_id)
+    telegram.send_message(chat_id, CHECK_TEXTS[check_language(user_id)]["prompt"])
+
+
+def handle_check_message(chat_id: int, user_id: int, message: dict,
+                         note_forwarded: bool = False) -> None:
+    """Check a text, a screenshot (photo or image file), or both (a photo with a caption)."""
+    text = (message.get("text") or message.get("caption") or "").strip()
+    document = message.get("document") or {}
+    if "photo" in message:
+        file, mime_type = message["photo"][-1], "image/jpeg"
+    elif document.get("mime_type", "").startswith("image/"):
+        file, mime_type = document, document["mime_type"]
+    else:
+        file, mime_type = None, ""
+
+    if file is None and not text:
+        language = check_language(user_id)
+        telegram.send_message(chat_id, CHECK_TEXTS[language]["no_voice" if "voice" in message else "prompt"])
+        if "voice" not in message:
+            store.set_check_pending(user_id)
+        return
+
+    image = None
+    if file is not None:
+        if file.get("file_size", 0) > config.MAX_FILE_BYTES:
+            telegram.send_message(chat_id, FILE_TOO_BIG)
+            return
+        image = telegram.download(file["file_id"])
+        if not image:
+            telegram.send_message(chat_id, DOWNLOAD_FAILED)
+            return
+    run_check(chat_id, user_id, text=text, image=image, mime_type=mime_type, note_forwarded=note_forwarded)
+
+
+def run_check(chat_id: int, user_id: int, text: str = "", image: bytes | None = None,
+              mime_type: str = "image/jpeg", note_forwarded: bool = False) -> None:
+    language = check_language(user_id)
+    telegram.send_chat_action(chat_id)
+    try:
+        result = tutor.check_scam(language, text=text, image=image, mime_type=mime_type)
+    except tutor.TutorError:
+        telegram.send_message(chat_id, ERROR)
+        return
+    telegram.send_message(chat_id, check_reply(result, language, note_forwarded))
+
+
+def check_reply(result: "tutor.ScamCheck", language: str, note_forwarded: bool = False) -> str:
+    """The verdict, why, the warning signs, what to do, and the safety footer."""
+    t = CHECK_TEXTS[language]
+    lines = [t["forwarded"], ""] if note_forwarded else []
+    lines.append(t[result.verdict])
+    if result.summary:
+        lines.append(result.summary)
+    if result.warning_signs:
+        lines += ["", t["signs"], *(f"• {sign}" for sign in result.warning_signs)]
+    if result.what_to_do:
+        lines += ["", f"{t['todo']} {result.what_to_do}"]
+    lines += ["", t["footer"]]
+    return "\n".join(lines)

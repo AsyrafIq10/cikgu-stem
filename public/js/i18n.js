@@ -224,6 +224,10 @@ const STRINGS = {
     bm: "Mod lite hidup atau tutup: jawapan lebih pendek tanpa butang tambahan, untuk jimat data.",
     en: "Lite mode on or off: shorter answers and no extra buttons, to save data.",
   },
+  "tg.c_check": {
+    bm: "Semak sama ada mesej nampak seperti penipuan: hantar /check, kemudian hantar atau forward mesej itu (teks atau tangkapan skrin). Mesej itu tidak disimpan.",
+    en: "Check whether a message looks like a scam: send /check, then send or forward the message (text or a screenshot). The message is not saved.",
+  },
   "tg.c_progress": {
     bm: "Topik yang pernah anda tanya, skor kuiz terakhir dan apa yang perlu diulang kaji.",
     en: "Topics you have asked about, your last quiz score and what to revise next.",

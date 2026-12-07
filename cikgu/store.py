@@ -146,3 +146,15 @@ def get_quiz(user_id: int) -> dict | None:
 
 def delete_quiz(user_id: int) -> None:
     r().delete(f"quiz:{user_id}")
+
+
+# --- /check: waiting for a message to check ---
+# Only a "1" flag is stored, never the message itself.
+
+def set_check_pending(user_id: int) -> None:
+    r().set(f"check:{user_id}", "1", ex=config.CHECK_TTL_SECONDS)
+
+
+def take_check_pending(user_id: int) -> bool:
+    """True if the student sent /check and we are waiting for their message (clears the flag)."""
+    return bool(r().delete(f"check:{user_id}"))  # delete returns how many keys it removed

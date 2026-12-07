@@ -56,6 +56,7 @@ HISTORY_TURNS = 6                  # remember the last ~6 turns per user
 HISTORY_TTL_SECONDS = 24 * 3600    # forget the conversation after 24 hours
 SEEN_TTL_SECONDS = 10 * 60         # remember update_ids for 10 minutes (dedupe)
 QUIZ_TTL_SECONDS = 60 * 60         # an unfinished quiz expires after 1 hour
+CHECK_TTL_SECONDS = 5 * 60         # after /check, wait this long for the message to check
 
 # Website "Ask Cikgu" limits (protect the free Gemini quota)
 ASK_PER_MINUTE = int(os.getenv("ASK_PER_MINUTE", "5"))       # per visitor

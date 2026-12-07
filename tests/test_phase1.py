@@ -73,6 +73,17 @@ class FakeStore:
     def record_topic(self, user_id, name):
         self.topics.append(name)
 
+    # /check: only a waiting flag, never the message
+    checking = None
+
+    def set_check_pending(self, user_id):
+        self.checking = set(self.checking or ()) | {user_id}
+
+    def take_check_pending(self, user_id):
+        waiting = user_id in (self.checking or ())
+        self.checking = set(self.checking or ()) - {user_id}
+        return waiting
+
 
 @pytest.fixture
 def fakes(monkeypatch):

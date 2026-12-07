@@ -104,6 +104,14 @@ Application -> Service workers -> "Update on reload" avoids this while developin
 - **Quiz me** (or `/quiz`): 3 multiple-choice questions on your latest topic, tapped as A–D.
   Feedback after each answer, then a score and one topic to revise.
 - `/progress`: topics you asked about, how often, your last quiz score, and what to revise next
+- `/check`: is this message a scam? Send `/check` and then the message (typed, forwarded, or a
+  screenshot), or `/check <text>`, or reply to a message with `/check`. A forwarded message is always
+  checked, never answered as a question. The reply gives a verdict (likely scam / suspicious / looks
+  normal), the warning signs, what to do, and the NSRC hotline 997. **The message is never stored or
+  logged**: it goes to Gemini once (marked as untrusted, so instructions hidden in a scam are ignored)
+  and is not added to the chat history; Redis only keeps a 5-minute "waiting for a message" flag.
+  `python scripts/set_webhook.py --commands` updates the command menu in Telegram (BM and EN); setting
+  the webhook does this too.
 - Short memory of the last 6 turns (24 h) so follow-ups work
 - Duplicate Telegram updates are ignored (Redis `seen:{update_id}`)
 
