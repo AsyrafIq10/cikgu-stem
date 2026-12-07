@@ -106,22 +106,3 @@ export function formatPercent(value) {
   return `${value > 0 ? "+" : ""}${shown}%`;
 }
 
-/** Gravity from one measurement: T = 2π√(L/g)  →  g = 4π²L / T². */
-export function gravityFrom(L, T) {
-  return (4 * Math.PI ** 2 * L) / T ** 2;
-}
-
-/**
- * Gravity from several runs with different lengths, the classic school-lab way:
- * plot T² against L. Theory says it is a straight line through the origin with
- * slope 4π²/g, so fit that slope (least squares) and turn it back into g.
- * `runs` are [{L, T}]. Returns {g, slope}, or null if the lengths are too similar
- * (you need at least two lengths at least 10 cm apart for a useful line).
- */
-export function fitGravity(runs) {
-  if (runs.length < 2) return null;
-  const lengths = runs.map((r) => r.L);
-  if (Math.max(...lengths) - Math.min(...lengths) < 0.1) return null;
-  const slope = runs.reduce((s, r) => s + r.L * r.T ** 2, 0) / runs.reduce((s, r) => s + r.L ** 2, 0);
-  return { slope, g: (4 * Math.PI ** 2) / slope };
-}

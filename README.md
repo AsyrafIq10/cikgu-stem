@@ -6,7 +6,7 @@ A learning platform for rural university students, in **Bahasa Malaysia and Engl
 - a **Telegram tutor bot** (`cikgu/`, `app.py`) that answers step by step using Gemini.
 
 Status: bot done (Phases 1–3). Website done (platform spec section 11, steps 1–7): Home, the Pendulum Lab
-(simulation + phone sensor mode that measures g), the Computer/AI Lab, Ask Cikgu, the Library and the Telegram guide.
+(simulation), the Sound Lab (microphone + tone generator), the Computer/AI Lab, Ask Cikgu, the Library and the Telegram guide.
 Lighthouse (mobile, local server): 100 for Performance, Accessibility, Best Practices and SEO on Home;
 95–100 on the other pages. Home is about 71 KB in total.
 
@@ -14,7 +14,7 @@ Lighthouse (mobile, local server): 100 for Performance, Accessibility, Best Prac
 | Route | Page |
 |---|---|
 | `/` | Home: title, about, links to the three sections |
-| `/labs` | Interactive Labs: Pendulum Lab (Physics; phone sensor mode at `/labs#sensor`) and image-recognition lab (Computer/AI, `/labs#ai`) |
+| `/labs` | Interactive Labs: Pendulum Lab (Physics), Sound Lab (`/labs#sound`) and image-recognition lab (Computer/AI, `/labs#ai`) |
 | `/library` | Library: browse and search student books, open one (`/library#book=<id>`), make your own |
 | `/telegram` | Telegram guide: Open button + QR code, 5 steps as phone mockups, sample chat, commands |
 
@@ -25,20 +25,23 @@ Lighthouse (mobile, local server): 100 for Performance, Accessibility, Best Prac
 - **Pendulum Lab:** solves θ'' = −(g/L)·sin θ with RK4 (1 ms steps), measures the period from
   zero-crossings, compares it with 2π√(L/g), and explains the drift at large angles.
   "Try this" buttons run two-step experiments (double L → ×√2, change mass → ×1.00, Moon → ×2.46).
-- **Phone sensor mode** (`public/js/pendulum-sensor.js`, maths in `sensor-signal.js`): the student puts
-  the phone in a plastic bag, holds the handles (the pivot), types L (hand to the middle of the phone)
-  and taps Start. No countdown: it listens to the gyroscope (`devicemotion` rotation rate) and finds the
-  longest run of steady swings by itself, skipping the handling before and the catch after. It picks the
-  axis with the steadiest swings, so a twisting bag is not mistaken for the swing. Each swing ticks;
-  after 10 it beeps and reads the result aloud (if the phone has a voice for the language).
-  It shows the period, the small-angle theory, the exact theory at the measured swing angle
-  (angle = peak rotation rate × T / 2π), the difference, and **the student's own g = 4π²L/T²**,
-  with a live drawing of a pendulum that copies the phone and a live angle graph.
-  Runs are saved in the browser; with two or more lengths it plots T² against L, fits the line and
-  gives g from the slope (the classic school-lab method). "Try it in the simulation" loads the same
-  L and angle into the simulation. On iPhone it asks for motion permission; with no gyroscope
-  (a laptop) or no HTTPS it says so and goes back to the simulation.
-  **Needs HTTPS:** test it on the Vercel site, not on `http://<your-PC-IP>:8000`.
+- **Sound Lab** (`public/js/sound-lab.js`, maths in `sound-signal.js`, `/labs#sound`): turn on the
+  microphone and hum, whistle or play a note. It shows the live waveform (oscilloscope), the spectrum
+  and the loudness, and reads the frequency, the nearest note, the period and the wavelength
+  λ = v/f. The speed of sound comes from the air temperature (v = 331.3 + 0.606·T); λ is calculated,
+  not measured. The pitch is found by normalised autocorrelation (McLeod method), so a hum with
+  strong overtones still reads its fundamental. **Freeze** holds the graphs and numbers.
+  A **tone generator** (100–2000 Hz, sine/triangle/square, volume) can add a second tone a few Hz
+  higher to hear **beats** (|f₁ − f₂| per second). With the microphone off the graphs show the tone
+  directly, so it also works on a computer with no microphone. The microphone sound never goes to
+  the speaker and nothing is uploaded.
+  **Tube experiment** (`public/js/sound-tube.js`): blow across a straight-sided tube with water at
+  the bottom; type the air column L and width d, press "Use the reading" to copy the measured f,
+  and save the run (kept in the browser, up to 12). The table gives v = 4f(L + 0.3d) for each run;
+  with two or more lengths 5 cm apart, a graph of 1/f against L gives v = 4 ÷ slope and the end
+  correction e = intercept ÷ slope, compared with the theory at the air temperature.
+  **Microphone needs HTTPS or localhost:** it works on `http://localhost:8000` and on the Vercel site,
+  but not on `http://<your-PC-IP>:8000` from a phone.
 - **Computer/AI Lab** (`public/js/ml-lab.js`): the student makes 2–3 classes, adds photos
   (hold-to-capture from the camera, or the gallery), presses Train, then tests with the camera
   or a photo and sees confidence bars. Everything runs in the browser; no photo is uploaded.

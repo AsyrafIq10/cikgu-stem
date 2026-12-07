@@ -404,25 +404,28 @@ select, input[type="number"] {
   * { scroll-behavior: auto !important; transition: none !important; }
 }
 
-/* ---------- Pendulum: Simulation / Phone sensor switch and sensor mode ---------- */
-.mode-switch {
-  display: flex; margin: .75rem 0; border: 1px solid var(--line); border-radius: 999px;
-  overflow: hidden; background: var(--card);
-}
-.mode-switch button {
-  flex: 1; min-height: 44px; padding: .5rem .75rem; border: 0; background: transparent;
-  color: var(--muted); font: inherit; font-weight: 600; cursor: pointer;
-}
-.mode-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-.safety { border-left: 4px solid var(--warn); }
-.safety h3 { color: var(--warn); }
-.safety ul { margin: .25rem 0 0; padding-left: 1.2rem; }
-.safety li + li, .sensor-steps li + li { margin-top: .35rem; }
-.sensor-steps { padding-left: 1.2rem; margin: .25rem 0 0; }
-.sensor-status { margin: .5rem 0 0; font-weight: 600; min-height: 1.5em; }
+/* ---------- Sound Lab ---------- */
+.sound-status { margin: .5rem 0 0; font-weight: 600; min-height: 1.5em; }
+.sound-readouts { grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 520px) { .sound-readouts { grid-template-columns: repeat(4, 1fr); } }
 .readout.highlight { background: var(--accent-soft); border-color: var(--accent); }
+.graph-title { margin-top: 1rem; font-size: 1rem; }
 .check { display: flex; align-items: center; gap: .5rem; min-height: 44px; font-size: .92rem; cursor: pointer; }
 .check input { width: 20px; height: 20px; accent-color: var(--accent); }
-.runs-table { margin-top: .5rem; font-variant-numeric: tabular-nums; }
-.runs-table td, .runs-table th { padding: .4rem .5rem; }
-#sen-clear { margin-top: .5rem; }
+.sound-explain { padding-left: 1.2rem; margin: .5rem 0 0; }
+.sound-explain li + li { margin-top: .35rem; }
+.tabs [role="tab"] { flex: 1; }
+/* Sound Lab: resonance tube experiment */
+.tube { margin-top: 1rem; }
+.tube-steps { padding-left: 1.2rem; }
+.tube-steps li + li { margin-top: .3rem; }
+.tube-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .75rem; }
+.tube-form .field label { font-size: .85rem; }
+.tube-form input { width: 100%; }
+.table-scroll { overflow-x: auto; }
+.tube-table td, .tube-table th { padding: .45rem .5rem; font-variant-numeric: tabular-nums; }
+.tube-table td:last-child { text-align: right; padding: 0 .25rem; }
+.tube-del { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; border-radius: 8px; }
+.tube-del:hover { background: var(--accent-soft); color: var(--accent-dark); }
+.tube-graph { height: 220px; }
+#tube-result:empty { display: none; }

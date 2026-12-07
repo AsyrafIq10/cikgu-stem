@@ -127,9 +127,10 @@ def test_lab_prompt_uses_the_numbers(monkeypatch):
     assert seen["language"] == "bm"
 
 
-def test_sensor_mode_is_a_lab(setup):
+def test_sound_is_a_lab(setup):
     client, calls, _ = setup
-    body = {**GOOD, "context": {"mode": "Phone sensor", "measured_g": "9.74 m/s²"}, "lab": "pendulum_sensor"}
+    body = {**GOOD, "context": {"measured_frequency": "440.2 Hz", "wavelength_calculated": "79.4 cm"}, "lab": "sound"}
     assert client.post("/api/ask", json=body).status_code == 200
-    assert calls["ask"][0][0] == "pendulum_sensor"
-    assert "gyroscope" in tutor.LAB_NAMES["pendulum_sensor"]
+    assert calls["ask"][0][0] == "sound"
+    assert "λ = v/f" in tutor.LAB_NAMES["sound"]
+    assert "1/f against L" in tutor.LAB_NAMES["sound"]

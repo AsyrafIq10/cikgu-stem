@@ -312,20 +312,7 @@ export function initPendulumLab() {
     return items;
   }
 
-  /** Load a length and starting angle (e.g. from the phone sensor) and start swinging. */
-  function tryValues({ L, angleDeg }) {
-    before = null;
-    pendingTry = null;
-    inputs.length.value = String(clamp(Math.round(L / 0.05) * 0.05, 0.2, 2).toFixed(2));
-    inputs.angle.value = String(clamp(Math.round(angleDeg), 5, 60));
-    inputs.gravity.value = "9.81";
-    params = readParams();
-    updateLabels();
-    resetSim();
-    setRunning(true);
-  }
-
-  return { getContext, pause: () => setRunning(false), tryValues };
+  return { getContext, pause: () => setRunning(false) };
 }
 
 function clamp(v, lo, hi) {

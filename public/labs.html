@@ -39,18 +39,12 @@
 
     <div class="tabs" role="tablist" aria-label="Lab type" data-i18n-aria="labs.tabs">
       <button type="button" role="tab" id="tab-physics" aria-controls="panel-physics" aria-selected="true" data-i18n="labs.tab_physics">Physics</button>
+      <button type="button" role="tab" id="tab-sound" aria-controls="panel-sound" aria-selected="false" tabindex="-1" data-i18n="labs.tab_sound">Sound</button>
       <button type="button" role="tab" id="tab-ai" aria-controls="panel-ai" aria-selected="false" tabindex="-1" data-i18n="labs.tab_ai">Computer/AI</button>
     </div>
 
     <section id="panel-physics" role="tabpanel" aria-labelledby="tab-physics">
       <h2 data-i18n="pend.title">Pendulum Lab</h2>
-      <p id="sensor-fallback" class="notice small" role="status" hidden></p>
-      <div class="mode-switch" role="group" aria-label="Pendulum mode" data-i18n-aria="pend.mode_label">
-        <button type="button" id="mode-sim" aria-pressed="true" data-i18n="pend.mode_sim">Simulation</button>
-        <button type="button" id="mode-sensor" aria-pressed="false" data-i18n="pend.mode_sensor">Phone sensor</button>
-      </div>
-
-      <div id="pend-sim">
       <p class="muted" data-i18n="pend.intro">Change the length, mass and angle, then watch how the period changes. This simulation solves the real equation of motion, not just a sine wave.</p>
 
       <div class="lab-grid">
@@ -117,76 +111,148 @@
         <summary><strong data-i18n="pend.how_title">The physics behind it</strong></summary>
         <p style="margin-top:.5rem" data-i18n="pend.how_body">Equation: θ'' = −(g/L)·sin θ. We solve it with the RK4 method in small time steps (1 ms). The period is measured from the time between two zero-crossings in the same direction.</p>
       </details>
-      </div>
+    </section>
 
-      <!-- Phone sensor mode: the phone (in a bag) is the pendulum bob (js/pendulum-sensor.js). -->
-      <div id="pend-sensor" hidden>
-        <p class="muted" data-i18n="sen.intro">Turn your phone into a pendulum and measure gravity yourself. Put it in a plastic bag, hold the handles and let it swing. The gyroscope feels every swing.</p>
+    <!-- Sound Lab: microphone + tone generator, all with the Web Audio API (js/sound-lab.js). -->
+    <section id="panel-sound" role="tabpanel" aria-labelledby="tab-sound" hidden>
+      <h2 data-i18n="snd.title">Sound Lab: see and measure sound</h2>
+      <p data-i18n="snd.intro">Sound is air vibrating back and forth. Hum, whistle or play a tone, then see its wave, its frequency and its wavelength.</p>
+      <p class="notice small" data-i18n="snd.privacy">The microphone sound is analysed on your device. Nothing is recorded or uploaded.</p>
 
-        <section class="card safety" aria-labelledby="sen-safety-title">
-          <h3 id="sen-safety-title" data-i18n="sen.safety_title">Safety first</h3>
-          <ul>
-            <li data-i18n="sen.safety_bag">Use a strong bag (or a pencil case on a string) and hold the handles tightly together.</li>
-            <li data-i18n="sen.safety_soft">Swing it low, over a bed, sofa or soft mat.</li>
-            <li data-i18n="sen.safety_clear">Keep people, faces and furniture out of the way.</li>
-          </ul>
-        </section>
+      <div class="lab-grid">
+        <div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="snd-mic" data-i18n="snd.mic_on">Turn on microphone</button>
+            <button type="button" class="btn secondary" id="snd-freeze" disabled data-i18n="snd.freeze">Freeze</button>
+          </div>
+          <p id="snd-status" class="sound-status" role="status"></p>
 
-        <div class="lab-grid" style="margin-top:1rem">
-          <div>
-            <canvas id="sen-anim" class="sim-canvas" role="img" aria-label="Live drawing that copies your phone's swing" data-i18n-aria="sen.anim_label"></canvas>
-            <p id="sen-status" class="sensor-status" role="status"></p>
-            <div class="readouts" aria-live="polite">
-              <div class="readout"><span class="k" data-i18n="pend.measured">Measured period</span><span class="v" id="sen-measured">–</span></div>
-              <div class="readout"><span class="k" data-i18n="pend.theory">Theory 2π√(L/g)</span><span class="v" id="sen-theory">–</span></div>
-              <div class="readout"><span class="k" data-i18n="sen.exact">Theory at your angle</span><span class="v" id="sen-exact">–</span></div>
-              <div class="readout"><span class="k" data-i18n="sen.diff_exact">Difference</span><span class="v" id="sen-diff">–</span></div>
-              <div class="readout"><span class="k" data-i18n="sen.amplitude">Swing angle θ₀</span><span class="v" id="sen-amp">–</span></div>
-              <div class="readout highlight"><span class="k" data-i18n="sen.g">Your g</span><span class="v" id="sen-g">–</span></div>
-            </div>
-
-            <h3 style="margin-top:1rem" data-i18n="sen.graph_title">Angle vs time (live)</h3>
-            <canvas id="sen-graph" class="graph-canvas" role="img" aria-label="Graph of your phone's swing angle against time" data-i18n-aria="sen.graph_label"></canvas>
-            <div class="btn-row">
-              <button type="button" class="btn secondary" id="sen-to-sim" disabled data-i18n="sen.to_sim">Try it in the simulation</button>
-              <button type="button" class="btn secondary" id="btn-ask-sensor" data-i18n="ask.open">Ask Cikgu</button>
-            </div>
+          <div class="readouts sound-readouts" aria-live="polite">
+            <div class="readout"><span class="k" data-i18n="snd.freq">Frequency f</span><span class="v" id="snd-freq">–</span></div>
+            <div class="readout"><span class="k" data-i18n="snd.note">Musical note</span><span class="v" id="snd-note">–</span></div>
+            <div class="readout highlight"><span class="k" data-i18n="snd.lambda">Wavelength λ = v / f</span><span class="v" id="snd-lambda">–</span></div>
+            <div class="readout"><span class="k" data-i18n="snd.period">Period T = 1 / f</span><span class="v" id="snd-period">–</span></div>
           </div>
 
-          <div>
-            <div class="card">
-              <div class="field">
-                <label for="in-sensor-length"><span data-i18n="sen.length">Length L: your hand to the middle of the phone (m)</span></label>
-                <input type="number" id="in-sensor-length" min="0.1" max="3" step="0.01" value="0.4" inputmode="decimal">
-              </div>
-              <label class="check"><input type="checkbox" id="sen-speak" checked> <span data-i18n="sen.speak">Say the result out loud</span></label>
-              <div class="btn-row">
-                <button type="button" class="btn" id="sen-start" data-i18n="pend.start">Start</button>
-                <button type="button" class="btn secondary" id="sen-stop" hidden data-i18n="sen.stop">Stop</button>
-              </div>
-              <h3 style="margin-top:1rem" data-i18n="sen.how_title">How to do it</h3>
-              <ol class="small sensor-steps">
-                <li data-i18n="sen.step1">Put the phone in a plastic bag and hold both handles together in one hand. Your hand is the pivot.</li>
-                <li data-i18n="sen.step2">Measure L from your hand to the middle of the phone and type it above. 30–60 cm works well.</li>
-                <li data-i18n="sen.step3">Tap Start. Hold your hand very still, pull the bag a little to one side (about 15°) and let go.</li>
-                <li data-i18n="sen.step4">No rush: measuring starts by itself once the swinging is steady. Each swing ticks, and after 10 swings you hear the result.</li>
-              </ol>
-            </div>
-
-            <section class="card" style="margin-top:1rem" aria-labelledby="sen-runs-title">
-              <h3 id="sen-runs-title" data-i18n="sen.runs_title">Your runs: find g from a graph</h3>
-              <p class="small muted" data-i18n="sen.runs_hint">Every run is saved here. Do runs with 2 or 3 different lengths (for example 30, 45 and 60 cm). Theory says T² against L is a straight line with slope 4π²/g.</p>
-              <table class="cmd-table runs-table">
-                <thead><tr><th>L</th><th>T</th><th>θ₀</th><th>g</th></tr></thead>
-                <tbody id="sen-runs"></tbody>
-              </table>
-              <canvas id="sen-fit" class="graph-canvas" style="margin-top:.75rem" role="img" aria-label="Graph of period squared against length, with the best-fit line" data-i18n-aria="sen.fit_label"></canvas>
-              <p id="sen-fit-result" class="small" aria-live="polite"></p>
-              <button type="button" class="btn secondary" id="sen-clear" data-i18n="sen.clear">Clear runs</button>
-            </section>
+          <h3 class="graph-title" data-i18n="snd.wave_title">Waveform (air pressure against time)</h3>
+          <canvas id="snd-wave" class="graph-canvas" role="img" aria-label="The sound wave" data-i18n-aria="snd.wave_label"></canvas>
+          <h3 class="graph-title" data-i18n="snd.spec_title">Spectrum (which frequencies are in the sound)</h3>
+          <canvas id="snd-spec" class="graph-canvas" role="img" aria-label="Spectrum of the sound" data-i18n-aria="snd.spec_label"></canvas>
+          <h3 class="graph-title" data-i18n="snd.level_title">Loudness over the last 3 seconds</h3>
+          <canvas id="snd-level" class="graph-canvas" role="img" aria-label="Loudness against time" data-i18n-aria="snd.level_label"></canvas>
+          <div class="btn-row">
+            <button type="button" class="btn secondary" id="btn-ask-sound" data-i18n="ask.open">Ask Cikgu</button>
           </div>
         </div>
+
+        <div>
+          <section class="card" aria-labelledby="snd-v-title">
+            <h3 id="snd-v-title" data-i18n="snd.v_title">Speed of sound</h3>
+            <div class="field">
+              <label for="snd-temp"><span data-i18n="snd.temp">Air temperature (°C)</span><output id="snd-speed" for="snd-temp">349.5 m/s</output></label>
+              <input type="number" id="snd-temp" min="0" max="45" step="1" value="30" inputmode="numeric">
+            </div>
+            <p class="small muted" data-i18n="snd.v_note">v ≈ 331 + 0.6 × T. The wavelength is calculated from your frequency and this speed; it is not measured directly.</p>
+          </section>
+
+          <section class="card" style="margin-top:1rem" aria-labelledby="snd-gen-title">
+            <h3 id="snd-gen-title" data-i18n="snd.gen_title">Tone generator</h3>
+            <div class="field">
+              <label for="snd-tone-f"><span data-i18n="snd.tone_f">Frequency</span><output id="snd-tone-f-out" for="snd-tone-f">440 Hz</output></label>
+              <input type="range" id="snd-tone-f" min="100" max="2000" step="1" value="440">
+            </div>
+            <div class="field">
+              <label for="snd-shape" data-i18n="snd.shape">Wave shape</label>
+              <select id="snd-shape">
+                <option value="sine" data-i18n="snd.shape_sine">Sine (pure tone)</option>
+                <option value="triangle" data-i18n="snd.shape_triangle">Triangle (soft)</option>
+                <option value="square" data-i18n="snd.shape_square">Square (buzzy)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="snd-vol"><span data-i18n="snd.volume">Volume</span><output id="snd-vol-out" for="snd-vol">30%</output></label>
+              <input type="range" id="snd-vol" min="0" max="100" step="1" value="30">
+            </div>
+            <label class="check"><input type="checkbox" id="snd-beats"> <span data-i18n="snd.beats">Add a second tone (beats)</span></label>
+            <div class="field" id="snd-beat-field" hidden>
+              <label for="snd-beat-df"><span data-i18n="snd.beat_df">Second tone is higher by</span><output id="snd-beat-df-out" for="snd-beat-df">3 Hz</output></label>
+              <input type="range" id="snd-beat-df" min="1" max="10" step="0.5" value="3">
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn" id="snd-play" data-i18n="snd.play">Play tone</button>
+            </div>
+            <p id="snd-tone-info" class="small" aria-live="polite"></p>
+            <p class="small muted" data-i18n="snd.safety">Start quiet, and never hold the speaker against your ear.</p>
+            <p class="small muted" data-i18n="snd.tip_self">Tip: turn on the microphone as well, and it measures the phone's own tone.</p>
+          </section>
+
+          <details class="card" style="margin-top:1rem">
+            <summary><strong data-i18n="snd.how_title">What am I looking at?</strong></summary>
+            <ul class="small sound-explain">
+              <li data-i18n="snd.e_freq">Frequency: how many times per second the air vibrates. Higher frequency = higher pitch.</li>
+              <li data-i18n="snd.e_lambda">Wavelength: the distance between two squeezes of air. λ = v / f, so a higher pitch has a shorter wavelength.</li>
+              <li data-i18n="snd.e_amp">Amplitude: how big the wave is. Bigger = louder; the pitch stays the same.</li>
+              <li data-i18n="snd.e_shape">Wave shape: a sine wave is one frequency. Square and triangle waves (and your voice) also contain overtones at 2f, 3f, ... That is why the same note sounds different on different instruments.</li>
+              <li data-i18n="snd.e_beats">Beats: two tones a few Hz apart add up and cancel in turn, so the sound gets louder and quieter |f₁ − f₂| times per second.</li>
+            </ul>
+          </details>
+        </div>
       </div>
+
+      <section class="card tube" aria-labelledby="tube-title">
+        <h3 id="tube-title" data-i18n="tube.title">Experiment: measure the speed of sound with a tube</h3>
+        <p data-i18n="tube.intro">Blow gently across the top of a tube with water at the bottom, and it sings one note. A quarter of a wavelength fits in the air above the water, so a longer air column gives a lower note.</p>
+        <ol class="small tube-steps">
+          <li data-i18n="tube.s1">Use something with straight sides: a tall glass, a measuring cylinder, a pipe, or a straw dipped in a glass of water.</li>
+          <li data-i18n="tube.s2">Measure L, from the water surface to the top, and the inside width d.</li>
+          <li data-i18n="tube.s3">Turn on the microphone (above), blow across the top until you get a clear note, then press "Use the reading".</li>
+          <li data-i18n="tube.s4">Save the run. Change the water level and repeat: 3 or more lengths, at least 5 cm apart.</li>
+        </ol>
+        <p class="small muted" data-i18n="tube.limit">Honest limits: a bottle with a narrow neck works differently (the air in the neck bounces on the air inside), so its note does not follow f = v / 4L. Blowing too hard jumps to a higher note (3f).</p>
+
+        <div class="tube-form">
+          <div class="field">
+            <label for="tube-l" data-i18n="tube.l">Air column L (cm)</label>
+            <input type="number" id="tube-l" min="1" max="200" step="0.1" inputmode="decimal" value="20">
+          </div>
+          <div class="field">
+            <label for="tube-d" data-i18n="tube.d">Inside width d (cm)</label>
+            <input type="number" id="tube-d" min="0" max="20" step="0.1" inputmode="decimal" value="3">
+          </div>
+          <div class="field">
+            <label for="tube-f" data-i18n="tube.f">Frequency f (Hz)</label>
+            <input type="number" id="tube-f" min="50" max="3000" step="0.1" inputmode="decimal" placeholder="–">
+          </div>
+        </div>
+        <p id="tube-theory" class="small" aria-live="polite"></p>
+        <div class="btn-row">
+          <button type="button" class="btn secondary" id="tube-use" disabled data-i18n="tube.use">Use the reading</button>
+          <button type="button" class="btn" id="tube-save" data-i18n="tube.save">Save this run</button>
+        </div>
+        <p id="tube-msg" class="small" role="status"></p>
+
+        <h4 class="graph-title" data-i18n="tube.runs">Your runs</h4>
+        <div class="table-scroll">
+          <table class="cmd-table tube-table">
+            <thead><tr>
+              <th scope="col">#</th>
+              <th scope="col" data-i18n="tube.th_l">L (cm)</th>
+              <th scope="col" data-i18n="tube.th_f">f (Hz)</th>
+              <th scope="col" data-i18n="tube.th_v">v = 4f(L + 0.3d)</th>
+              <th scope="col"><span class="sr-only" data-i18n="tube.th_del">Delete</span></th>
+            </tr></thead>
+            <tbody id="tube-rows"></tbody>
+          </table>
+        </div>
+        <div class="btn-row" style="margin-top:.5rem">
+          <button type="button" class="btn secondary" id="tube-clear" data-i18n="tube.clear">Clear all runs</button>
+        </div>
+
+        <h4 class="graph-title" data-i18n="tube.graph_title">Graph: 1/f against L</h4>
+        <canvas id="tube-graph" class="graph-canvas tube-graph" role="img" aria-label="Graph of 1/f against L" data-i18n-aria="tube.graph_label"></canvas>
+        <p id="tube-result" class="notice small" aria-live="polite"></p>
+        <p class="small muted" data-i18n="tube.why">Why a graph? f = v / 4(L + e) means 1/f = (4/v) × L + 4e/v: a straight line with slope 4/v. So v = 4 ÷ slope. The line also finds the end correction e (the air vibrating just past the top), which a ruler cannot measure.</p>
+      </section>
     </section>
 
     <section id="panel-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>

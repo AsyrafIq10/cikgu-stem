@@ -297,11 +297,14 @@ def ask_media(kind: str, data: bytes, mime_type: str, caption: str, history: lis
 
 LAB_NAMES = {
     "pendulum": "Pendulum Lab (a physics simulation of a simple pendulum)",
-    "pendulum_sensor": (
-        "Pendulum Lab, phone sensor mode (the student put their phone in a plastic bag, held the "
-        "handles as the pivot and let it swing; the phone's gyroscope timed the steady swings and "
-        "measured the swing angle, and the site worked out g = 4π²L/T². With several lengths it also "
-        "fits a T² against L line to find g)"
+    "sound": (
+        "Sound Lab (the microphone measures the pitch of a hum, whistle or tone and shows its "
+        "waveform and spectrum; the wavelength is calculated as λ = v/f from the speed of sound "
+        "at the air temperature, not measured; a tone generator plays one tone, or two close "
+        "tones that make beats; there is also a resonance tube experiment: the student blows across "
+        "a tube with water at the bottom, measures the air column length L and the note f, and "
+        "a graph of 1/f against L (slope 4/v) gives the speed of sound and the end correction e, "
+        "using f = v / 4(L + e) with e ≈ 0.3 × the tube's width)"
     ),
     "ml": "Computer/AI Lab (training an image classifier in the browser)",
 }
