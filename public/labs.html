@@ -44,9 +44,10 @@
 
     <section id="panel-physics" role="tabpanel" aria-labelledby="tab-physics">
       <h2 data-i18n="pend.title">Pendulum Lab</h2>
+      <p id="sensor-fallback" class="notice small" role="status" hidden></p>
       <div class="mode-switch" role="group" aria-label="Pendulum mode" data-i18n-aria="pend.mode_label">
         <button type="button" id="mode-sim" aria-pressed="true" data-i18n="pend.mode_sim">Simulation</button>
-        <button type="button" id="mode-tap" aria-pressed="false" data-i18n="pend.mode_tap">Tap timing</button>
+        <button type="button" id="mode-sensor" aria-pressed="false" data-i18n="pend.mode_sensor">Phone sensor</button>
       </div>
 
       <div id="pend-sim">
@@ -118,48 +119,71 @@
       </details>
       </div>
 
-      <!-- Tap timing: time a real pendulum by tapping each swing (js/pendulum-tap.js). -->
-      <div id="pend-tap" hidden>
-        <p class="muted" data-i18n="tap.intro">Time a real pendulum with your finger. Hang something small on a string (keys, a small bottle, an eraser), let it swing, and tap each time it passes the middle.</p>
+      <!-- Phone sensor mode: the phone (in a bag) is the pendulum bob (js/pendulum-sensor.js). -->
+      <div id="pend-sensor" hidden>
+        <p class="muted" data-i18n="sen.intro">Turn your phone into a pendulum and measure gravity yourself. Put it in a plastic bag, hold the handles and let it swing. The gyroscope feels every swing.</p>
 
-        <div class="lab-grid">
+        <section class="card safety" aria-labelledby="sen-safety-title">
+          <h3 id="sen-safety-title" data-i18n="sen.safety_title">Safety first</h3>
+          <ul>
+            <li data-i18n="sen.safety_bag">Use a strong bag (or a pencil case on a string) and hold the handles tightly together.</li>
+            <li data-i18n="sen.safety_soft">Swing it low, over a bed, sofa or soft mat.</li>
+            <li data-i18n="sen.safety_clear">Keep people, faces and furniture out of the way.</li>
+          </ul>
+        </section>
+
+        <div class="lab-grid" style="margin-top:1rem">
           <div>
-            <button type="button" class="tap-pad" id="tap-pad">
-              <span data-i18n="tap.pad">Tap each time it passes the middle</span>
-              <span class="tap-pad-sub" data-i18n="tap.pad_sub">always going the same way, e.g. left → right</span>
-            </button>
-            <p id="tap-status" class="tap-status" role="status" aria-live="polite"></p>
-
+            <canvas id="sen-anim" class="sim-canvas" role="img" aria-label="Live drawing that copies your phone's swing" data-i18n-aria="sen.anim_label"></canvas>
+            <p id="sen-status" class="sensor-status" role="status"></p>
             <div class="readouts" aria-live="polite">
-              <div class="readout"><span class="k" data-i18n="pend.measured">Measured period</span><span class="v" id="tap-measured">–</span></div>
-              <div class="readout"><span class="k" data-i18n="pend.theory">Theory 2π√(L/g)</span><span class="v" id="tap-theory">–</span></div>
-              <div class="readout"><span class="k" data-i18n="pend.diff">Difference</span><span class="v" id="tap-diff">–</span></div>
-              <div class="readout"><span class="k" data-i18n="tap.swings">Swings timed</span><span class="v" id="tap-swings">0</span></div>
+              <div class="readout"><span class="k" data-i18n="pend.measured">Measured period</span><span class="v" id="sen-measured">–</span></div>
+              <div class="readout"><span class="k" data-i18n="pend.theory">Theory 2π√(L/g)</span><span class="v" id="sen-theory">–</span></div>
+              <div class="readout"><span class="k" data-i18n="sen.exact">Theory at your angle</span><span class="v" id="sen-exact">–</span></div>
+              <div class="readout"><span class="k" data-i18n="sen.diff_exact">Difference</span><span class="v" id="sen-diff">–</span></div>
+              <div class="readout"><span class="k" data-i18n="sen.amplitude">Swing angle θ₀</span><span class="v" id="sen-amp">–</span></div>
+              <div class="readout highlight"><span class="k" data-i18n="sen.g">Your g</span><span class="v" id="sen-g">–</span></div>
             </div>
 
-            <h3 style="margin-top:1rem" data-i18n="tap.graph_title">Each swing you timed</h3>
-            <canvas id="tap-graph" class="graph-canvas" role="img" aria-label="Dot chart of each timed swing compared with theory" data-i18n-aria="tap.graph_label"></canvas>
-            <p class="small muted" data-i18n="tap.graph_key">Dots: each swing. Solid line: your average. Dashed line: theory.</p>
-
+            <h3 style="margin-top:1rem" data-i18n="sen.graph_title">Angle vs time (live)</h3>
+            <canvas id="sen-graph" class="graph-canvas" role="img" aria-label="Graph of your phone's swing angle against time" data-i18n-aria="sen.graph_label"></canvas>
             <div class="btn-row">
-              <button type="button" class="btn secondary" id="tap-reset" data-i18n="pend.reset">Reset</button>
-              <button type="button" class="btn secondary" id="btn-ask-tap" data-i18n="ask.open">Ask Cikgu</button>
+              <button type="button" class="btn secondary" id="sen-to-sim" disabled data-i18n="sen.to_sim">Try it in the simulation</button>
+              <button type="button" class="btn secondary" id="btn-ask-sensor" data-i18n="ask.open">Ask Cikgu</button>
             </div>
           </div>
 
-          <div class="card">
-            <div class="field">
-              <label for="in-tap-length"><span data-i18n="tap.length">Length L: pivot to the middle of the object (m)</span></label>
-              <input type="number" id="in-tap-length" min="0.1" max="3" step="0.01" value="0.5" inputmode="decimal">
+          <div>
+            <div class="card">
+              <div class="field">
+                <label for="in-sensor-length"><span data-i18n="sen.length">Length L: your hand to the middle of the phone (m)</span></label>
+                <input type="number" id="in-sensor-length" min="0.1" max="3" step="0.01" value="0.4" inputmode="decimal">
+              </div>
+              <label class="check"><input type="checkbox" id="sen-speak" checked> <span data-i18n="sen.speak">Say the result out loud</span></label>
+              <div class="btn-row">
+                <button type="button" class="btn" id="sen-start" data-i18n="pend.start">Start</button>
+                <button type="button" class="btn secondary" id="sen-stop" hidden data-i18n="sen.stop">Stop</button>
+              </div>
+              <h3 style="margin-top:1rem" data-i18n="sen.how_title">How to do it</h3>
+              <ol class="small sensor-steps">
+                <li data-i18n="sen.step1">Put the phone in a plastic bag and hold both handles together in one hand. Your hand is the pivot.</li>
+                <li data-i18n="sen.step2">Measure L from your hand to the middle of the phone and type it above. 30–60 cm works well.</li>
+                <li data-i18n="sen.step3">Tap Start. Hold your hand very still, pull the bag a little to one side (about 15°) and let go.</li>
+                <li data-i18n="sen.step4">No rush: measuring starts by itself once the swinging is steady. Each swing ticks, and after 10 swings you hear the result.</li>
+              </ol>
             </div>
-            <h3 style="margin-top:1rem" data-i18n="tap.how_title">How to do it</h3>
-            <ol class="small tap-steps">
-              <li data-i18n="tap.step1">Tie a small object to a string at least 50 cm long. Hold the top still, or tie it to a door handle or the edge of a table.</li>
-              <li data-i18n="tap.step2">Measure L from the pivot (where the string is held) to the middle of the object, and type it above.</li>
-              <li data-i18n="tap.step3">Pull the object a little to one side (about 10–15°) and let it go.</li>
-              <li data-i18n="tap.step4">Tap the big button each time it passes the middle going the same way. After 10 swings it is done.</li>
-            </ol>
-            <p class="small muted" data-i18n="tap.why">Why 10 swings? Your reaction time adds a small error to each tap. Averaging many swings makes those errors cancel out.</p>
+
+            <section class="card" style="margin-top:1rem" aria-labelledby="sen-runs-title">
+              <h3 id="sen-runs-title" data-i18n="sen.runs_title">Your runs: find g from a graph</h3>
+              <p class="small muted" data-i18n="sen.runs_hint">Every run is saved here. Do runs with 2 or 3 different lengths (for example 30, 45 and 60 cm). Theory says T² against L is a straight line with slope 4π²/g.</p>
+              <table class="cmd-table runs-table">
+                <thead><tr><th>L</th><th>T</th><th>θ₀</th><th>g</th></tr></thead>
+                <tbody id="sen-runs"></tbody>
+              </table>
+              <canvas id="sen-fit" class="graph-canvas" style="margin-top:.75rem" role="img" aria-label="Graph of period squared against length, with the best-fit line" data-i18n-aria="sen.fit_label"></canvas>
+              <p id="sen-fit-result" class="small" aria-live="polite"></p>
+              <button type="button" class="btn secondary" id="sen-clear" data-i18n="sen.clear">Clear runs</button>
+            </section>
           </div>
         </div>
       </div>

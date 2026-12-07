@@ -83,7 +83,7 @@ class AskRequest(BaseModel):
     """What the Ask Cikgu panel sends: which lab, the language, an optional
     question, and a short summary of the lab's current numbers."""
 
-    lab: Literal["pendulum", "pendulum_tap", "ml"]
+    lab: Literal["pendulum", "pendulum_sensor", "ml"]
     language: Literal["bm", "en"]
     question: str = Field(default="", max_length=300)
     context: dict[str, ContextValue] = Field(default_factory=dict)

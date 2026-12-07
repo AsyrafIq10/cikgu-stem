@@ -424,57 +424,102 @@ const STRINGS = {
   "pend.q_diff": { bm: "Kenapa ia berbeza daripada teori?", en: "Why does it differ from theory?" },
   "pend.q_double": { bm: "Apa jadi jika saya gandakan panjang?", en: "What if I double the length?" },
 
-  // ---- Pendulum: tap timing mode ----
+  // ---- Pendulum: phone sensor mode ----
   "pend.mode_label": { bm: "Mod bandul", en: "Pendulum mode" },
   "pend.mode_sim": { bm: "Simulasi", en: "Simulation" },
-  "pend.mode_tap": { bm: "Masa dengan ketukan", en: "Tap timing" },
-  "tap.intro": {
-    bm: "Ukur masa bandul sebenar dengan jari anda. Gantung objek kecil pada tali (kunci, botol kecil, pemadam), biarkan ia berayun, dan ketuk setiap kali ia melalui tengah.",
-    en: "Time a real pendulum with your finger. Hang something small on a string (keys, a small bottle, an eraser), let it swing, and tap each time it passes the middle.",
+  "pend.mode_sensor": { bm: "Sensor telefon", en: "Phone sensor" },
+  "sen.intro": {
+    bm: "Jadikan telefon anda bandul dan ukur graviti sendiri. Masukkan ke dalam beg plastik, pegang pemegangnya dan biarkan ia berayun. Giroskop (gyroscope) merasai setiap ayunan.",
+    en: "Turn your phone into a pendulum and measure gravity yourself. Put it in a plastic bag, hold the handles and let it swing. The gyroscope feels every swing.",
   },
-  "tap.pad": { bm: "Ketuk setiap kali ia melalui tengah", en: "Tap each time it passes the middle" },
-  "tap.pad_sub": { bm: "sentiasa ke arah yang sama, cth. kiri → kanan", en: "always going the same way, e.g. left → right" },
-  "tap.swings": { bm: "Ayunan diukur", en: "Swings timed" },
-  "tap.spread": { bm: "Beza antara ayunan", en: "Spread between swings" },
-  "tap.ignored_label": { bm: "Ketukan diabaikan", en: "Taps left out" },
-  "tap.graph_title": { bm: "Setiap ayunan yang anda ukur", en: "Each swing you timed" },
-  "tap.graph_label": { bm: "Carta titik setiap ayunan berbanding teori", en: "Dot chart of each timed swing compared with theory" },
-  "tap.graph_key": {
-    bm: "Titik: setiap ayunan. Garis penuh: purata anda. Garis putus-putus: teori.",
-    en: "Dots: each swing. Solid line: your average. Dashed line: theory.",
+  "sen.safety_title": { bm: "Keselamatan dahulu", en: "Safety first" },
+  "sen.safety_bag": {
+    bm: "Guna beg yang kuat (atau bekas pensel pada tali) dan pegang kedua-dua pemegang dengan erat.",
+    en: "Use a strong bag (or a pencil case on a string) and hold the handles tightly together.",
   },
-  "tap.length": { bm: "Panjang L: dari pangsi ke tengah objek (m)", en: "Length L: pivot to the middle of the object (m)" },
-  "tap.how_title": { bm: "Cara melakukannya", en: "How to do it" },
-  "tap.step1": {
-    bm: "Ikat objek kecil pada tali sekurang-kurangnya 50 cm. Pegang hujung atas dengan tetap, atau ikat pada pemegang pintu atau tepi meja.",
-    en: "Tie a small object to a string at least 50 cm long. Hold the top still, or tie it to a door handle or the edge of a table.",
+  "sen.safety_soft": { bm: "Ayunkan di tempat rendah, di atas katil, sofa atau tilam lembut.", en: "Swing it low, over a bed, sofa or soft mat." },
+  "sen.safety_clear": { bm: "Jauhkan orang, muka dan perabot.", en: "Keep people, faces and furniture out of the way." },
+  "sen.anim_label": { bm: "Lukisan langsung yang meniru ayunan telefon anda", en: "Live drawing that copies your phone's swing" },
+  "sen.live": { bm: "langsung", en: "live" },
+  "sen.exact": { bm: "Teori pada sudut anda", en: "Theory at your angle" },
+  "sen.diff_exact": { bm: "Beza", en: "Difference" },
+  "sen.amplitude": { bm: "Sudut ayunan θ₀", en: "Swing angle θ₀" },
+  "sen.g": { bm: "g anda", en: "Your g" },
+  "sen.swings": { bm: "Ayunan dipuratakan", en: "Swings averaged" },
+  "sen.graph_title": { bm: "Sudut melawan masa (langsung)", en: "Angle vs time (live)" },
+  "sen.graph_label": { bm: "Graf sudut ayunan telefon melawan masa", en: "Graph of your phone's swing angle against time" },
+  "sen.graph_axis": { bm: "{s} s terakhir", en: "last {s} s" },
+  "sen.to_sim": { bm: "Cuba dalam simulasi", en: "Try it in the simulation" },
+  "sen.length": { bm: "Panjang L: dari tangan ke tengah telefon (m)", en: "Length L: your hand to the middle of the phone (m)" },
+  "sen.speak": { bm: "Sebut keputusan dengan kuat", en: "Say the result out loud" },
+  "sen.stop": { bm: "Henti", en: "Stop" },
+  "sen.again": { bm: "Ukur lagi", en: "Measure again" },
+  "sen.how_title": { bm: "Cara melakukannya", en: "How to do it" },
+  "sen.step1": {
+    bm: "Masukkan telefon ke dalam beg plastik dan pegang kedua-dua pemegang dengan satu tangan. Tangan anda ialah pangsi (pivot).",
+    en: "Put the phone in a plastic bag and hold both handles together in one hand. Your hand is the pivot.",
   },
-  "tap.step2": {
-    bm: "Ukur L dari pangsi (tempat tali dipegang) hingga ke tengah objek, dan taip di atas.",
-    en: "Measure L from the pivot (where the string is held) to the middle of the object, and type it above.",
+  "sen.step2": {
+    bm: "Ukur L dari tangan anda ke tengah telefon dan taip di atas. 30–60 cm paling sesuai.",
+    en: "Measure L from your hand to the middle of the phone and type it above. 30–60 cm works well.",
   },
-  "tap.step3": { bm: "Tarik objek sedikit ke tepi (kira-kira 10–15°) dan lepaskan.", en: "Pull the object a little to one side (about 10–15°) and let it go." },
-  "tap.step4": {
-    bm: "Ketuk butang besar setiap kali ia melalui tengah ke arah yang sama. Selepas 10 ayunan, selesai.",
-    en: "Tap the big button each time it passes the middle going the same way. After 10 swings it is done.",
+  "sen.step3": {
+    bm: "Tekan Mula. Pegang tangan dengan sangat tetap, tarik beg sedikit ke tepi (kira-kira 15°) dan lepaskan.",
+    en: "Tap Start. Hold your hand very still, pull the bag a little to one side (about 15°) and let go.",
   },
-  "tap.why": {
-    bm: "Kenapa 10 ayunan? Masa tindak balas anda menambah sedikit ralat pada setiap ketukan. Purata banyak ayunan membuatkan ralat itu saling membatalkan.",
-    en: "Why 10 swings? Your reaction time adds a small error to each tap. Averaging many swings makes those errors cancel out.",
+  "sen.step4": {
+    bm: "Tidak perlu tergesa-gesa: pengukuran bermula sendiri apabila ayunan stabil. Setiap ayunan berbunyi tik, dan selepas 10 ayunan anda dengar keputusannya.",
+    en: "No rush: measuring starts by itself once the swinging is steady. Each swing ticks, and after 10 swings you hear the result.",
   },
-  "tap.ready": {
-    bm: "Ayunkan objek, kemudian ketuk butang besar setiap kali ia melalui tengah ke arah yang sama.",
-    en: "Set it swinging, then tap the big button each time it passes the middle going the same way.",
+  "sen.runs_title": { bm: "Larian anda: cari g daripada graf", en: "Your runs: find g from a graph" },
+  "sen.runs_hint": {
+    bm: "Setiap larian disimpan di sini. Buat larian dengan 2 atau 3 panjang berbeza (contohnya 30, 45 dan 60 cm). Teori mengatakan T² melawan L ialah garis lurus dengan kecerunan 4π²/g.",
+    en: "Every run is saved here. Do runs with 2 or 3 different lengths (for example 30, 45 and 60 cm). Theory says T² against L is a straight line with slope 4π²/g.",
   },
-  "tap.bad_length": { bm: "Masukkan L antara 0.1 m dan 3 m dahulu.", en: "Enter L between 0.1 m and 3 m first." },
-  "tap.started": { bm: "Jam bermula. Teruskan mengetuk: {n} ayunan lagi.", en: "Timer started. Keep tapping: {n} swings to go." },
-  "tap.progress": { bm: "{n} ayunan lagi.", en: "{n} swings to go." },
-  "tap.done": { bm: "Selesai: purata {n} ayunan. Tekan Set semula untuk cuba lagi.", en: "Done: average of {n} swings. Press Reset to try again." },
-  "tap.ignored": {
-    bm: "Jarak diabaikan (ketukan terlepas atau berlebihan): {n}.",
-    en: "Gaps left out (a missed or extra tap): {n}.",
+  "sen.fit_label": { bm: "Graf T kuasa dua melawan panjang, dengan garis terbaik", en: "Graph of period squared against length, with the best-fit line" },
+  "sen.fit_label_short": { bm: "g daripada graf T² melawan L", en: "g from the T² vs L graph" },
+  "sen.no_runs": { bm: "Belum ada larian.", en: "No runs yet." },
+  "sen.fit_none": { bm: "Buat larian pertama anda untuk bermula.", en: "Do your first run to start." },
+  "sen.fit_more": {
+    bm: "Tambah larian dengan panjang lain (beza sekurang-kurangnya 10 cm) untuk melukis garis.",
+    en: "Add a run with another length (at least 10 cm different) to draw the line.",
   },
-  "tap.q_better": { bm: "Bagaimana mengukur dengan lebih tepat?", en: "How can I measure more accurately?" },
+  "sen.fit_result": {
+    bm: "Daripada garis anda: g = {g} m/s² ({diff} daripada 9.81). Garis putus-putus: teori.",
+    en: "From your line: g = {g} m/s² ({diff} from 9.81). Dashed line: theory.",
+  },
+  "sen.clear": { bm: "Padam semua larian", en: "Clear runs" },
+  "sen.ready": { bm: "Baca tip keselamatan, masukkan L dan tekan Mula.", en: "Read the safety tips, enter L and tap Start." },
+  "sen.bad_length": { bm: "Masukkan L antara 0.1 m dan 3 m.", en: "Enter L between 0.1 m and 3 m." },
+  "sen.listening": {
+    bm: "Sedia. Ayunkan beg sekarang; pengukuran bermula sendiri apabila ayunan stabil.",
+    en: "Ready. Swing the bag now; measuring starts by itself once the swinging is steady.",
+  },
+  "sen.progress": { bm: "Ayunan stabil: {n} daripada {total}…", en: "Steady swings: {n} of {total}…" },
+  "sen.done": { bm: "Selesai: purata {n} ayunan stabil.", en: "Done: average of {n} steady swings." },
+  "sen.done_few": {
+    bm: "Hanya {n} ayunan stabil. Cuba lagi dan biarkan ia berayun lebih lama untuk keputusan lebih tepat.",
+    en: "Only {n} steady swings. Try again and let it swing longer for a more accurate result.",
+  },
+  "sen.no_swings": {
+    bm: "Tiada ayunan stabil dikesan. Pegang tangan dengan tetap dan biarkan beg berayun bebas, kemudian cuba lagi.",
+    en: "No steady swings found. Keep your hand still and let the bag swing freely, then try again.",
+  },
+  "sen.say": { bm: "Tempoh {T} saat. Graviti {g}.", en: "Period {T} seconds. Gravity {g}." },
+  "sen.denied": {
+    bm: "Kebenaran sensor gerakan ditolak. Benarkan \"Motion & Orientation\" untuk laman ini, kemudian cuba lagi.",
+    en: "Motion sensor permission was refused. Allow \"Motion & Orientation\" for this site, then try again.",
+  },
+  "sen.unavailable": {
+    bm: "Peranti atau pelayar ini tidak memberi akses kepada sensor gerakan (ia perlukan HTTPS). Kami kembali ke simulasi.",
+    en: "This device or browser gives no access to motion sensors (it needs HTTPS). We switched back to the simulation.",
+  },
+  "sen.no_sensor": {
+    bm: "Tiada giroskop dikesan pada peranti ini (contohnya komputer riba). Gunakan telefon, atau cuba simulasi ini.",
+    en: "No gyroscope found on this device (a laptop, for example). Use a phone, or try this simulation.",
+  },
+  "sen.q_g": { bm: "Kenapa g saya bukan tepat 9.81?", en: "Why isn't my g exactly 9.81?" },
+  "sen.q_better": { bm: "Bagaimana mengukur dengan lebih tepat?", en: "How can I measure more accurately?" },
 
   // ---- Ask Cikgu panel (all labs) ----
   "ask.open": { bm: "Tanya Cikgu", en: "Ask Cikgu" },

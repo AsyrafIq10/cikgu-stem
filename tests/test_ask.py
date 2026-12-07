@@ -127,9 +127,9 @@ def test_lab_prompt_uses_the_numbers(monkeypatch):
     assert seen["language"] == "bm"
 
 
-def test_tap_timing_is_a_lab(setup):
+def test_sensor_mode_is_a_lab(setup):
     client, calls, _ = setup
-    body = {**GOOD, "context": {"mode": "Tap timing", "swings_timed": "10"}, "lab": "pendulum_tap"}
+    body = {**GOOD, "context": {"mode": "Phone sensor", "measured_g": "9.74 m/s²"}, "lab": "pendulum_sensor"}
     assert client.post("/api/ask", json=body).status_code == 200
-    assert calls["ask"][0][0] == "pendulum_tap"
-    assert "tap" in tutor.LAB_NAMES["pendulum_tap"]
+    assert calls["ask"][0][0] == "pendulum_sensor"
+    assert "gyroscope" in tutor.LAB_NAMES["pendulum_sensor"]
