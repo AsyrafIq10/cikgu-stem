@@ -294,7 +294,7 @@ function renderProgress() {
       const badge = document.createElement("span");
       badge.className = "done";
       badge.textContent = t("home.tried");
-      card.append(badge);
+      card.querySelector(".lab-top").append(badge); // right side of the top row
     }
   });
 }

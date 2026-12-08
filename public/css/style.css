@@ -213,31 +213,39 @@ select, input[type="number"] {
 .progress-bar { display: block; width: 120px; height: 10px; margin-top: .2rem; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--card); overflow: hidden; }
 .progress-bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s ease-out; }
 
-/* Lab cards: a coloured band per subject, lift on hover, press on tap */
+/* Lab cards: plain cards with a coloured band per subject. Top row: subject left, "Tried" right;
+   then a wide icon strip, then the title and a 2-line description, all centred.
+   Kept about as tall as the old side-by-side cards (~150px on a phone). */
 .lab-cards { display: grid; gap: 1rem; padding: 0; margin: 0; list-style: none; }
+.lab-cards li { display: grid; }
 .lab-card {
   --tone: var(--accent); --tone-soft: var(--accent-soft);
-  position: relative; display: grid; grid-template-columns: auto 1fr; gap: .2rem .9rem; align-items: start;
-  padding: 1.1rem 1rem 1rem; overflow: hidden;
-  background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow);
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: calc(7px + .4rem) 1rem .6rem; overflow: hidden; text-align: center;
+  background: var(--card); border: 1.5px solid var(--ink); border-radius: var(--radius);
   color: var(--text); text-decoration: none;
-  transition: transform .12s ease-out, box-shadow .12s ease-out;
+  transition: transform .15s ease-out, box-shadow .15s ease-out;
 }
-.lab-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 7px; background: var(--tone); border-bottom: 2px solid var(--ink); }
-.lab-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
-.lab-card:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
-.lab-card .icon {
-  grid-row: span 3; display: grid; place-items: center; width: 56px; height: 56px; margin-top: .35rem;
-  border: 2px solid var(--ink); border-radius: 12px; background: var(--tone-soft); color: var(--ink);
-}
-.lab-card .icon svg { width: 30px; height: 30px; }
-.lab-card .subject { margin-top: .35rem; font: 700 .7rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.lab-card strong { font-size: 1.12rem; color: var(--ink); line-height: 1.25; }
-.lab-card .desc { font-size: .92rem; color: var(--muted); }
+.lab-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 7px; background: var(--tone); border-bottom: 1.5px solid var(--ink); }
+.lab-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(16, 42, 39, .12); }
+.lab-card:active { transform: scale(.98); box-shadow: none; }
+.lab-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; min-height: 20px; }
+.lab-card .subject { font: 700 .7rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); text-align: left; }
 .lab-card .done {
-  position: absolute; top: 14px; right: 10px; padding: .05rem .5rem;
+  flex: none; padding: .05rem .5rem;
   background: var(--sun); border: 1.5px solid var(--ink); border-radius: 999px;
   font: 700 .7rem/1.5 var(--mono); color: var(--ink);
+}
+/* The icon strip stretches left and right across the card instead of growing taller */
+.lab-card .icon {
+  display: grid; place-items: center; width: 100%; height: 32px; margin: 1px 0 3px;
+  border: 1.5px solid var(--ink); border-radius: 10px; background: var(--tone-soft); color: var(--ink);
+}
+.lab-card .icon svg { width: 24px; height: 24px; }
+.lab-card strong { font-size: 1.08rem; color: var(--ink); line-height: 1.25; }
+.lab-card .desc {
+  font-size: .88rem; line-height: 1.4; color: var(--muted);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
 .lab-card.t-sound { --tone: var(--sun); --tone-soft: var(--sun-soft); }
 .lab-card.t-images { --tone: var(--coral); --tone-soft: var(--coral-soft); }
